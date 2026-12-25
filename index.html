@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Clock</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      background: #111111;
+    }
+    h2 {
+      margin: 0 0 8px;
+      color: #b8b4b4;
+    }
+    #clock {
+      margin: 0;
+      font-size: 48px;
+      font-weight: 800;
+      color: #7a99ee;
+    }
+    #date {
+      margin-top: 8px;
+      font-size: 20px;
+      color: #b8b4b4;
+    }
+    #themeBtn{
+      margin-top: 14px;
+      padding: 8px 14px;
+      background: #1f2937;
+      color: #b8b4b4;
+      border: 1px solid #4b5563;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+    body.light-mode {
+      background: #f4f6fb;
+      color: #111827;
+    }
+    body.light-mode #h2 {
+      color: #222;
+    }
+    body.light-mode #clock {
+      color: #1d4ed8;
+    }
+    body.light-mode #date {
+      color: #4b5563;
+    }
+    body.light-mode #themeBtn {
+      background: #ffffff;
+      color: #111827;
+    }
+  </style>
+</head>
+<body>
+  <h2>Digital Clock</h2>
+  <h1 id="clock"></h1>
+  <p id="date"></p>
+  <button id="themeBtn" type="button">light mode</button>
+
+  <script>
+    function showTime() {
+      let time = new Date();
+      document.getElementById("clock").innerHTML = time.toLocaleTimeString();
+      document.getElementById("date").innerHTML = time.toLocaleDateString();
+    }
+
+    showTime();
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.addEventListener("click", function() {
+      document.body.classList.toggle("light-mode");
+      if (document.body.classList.contains("light-mode")) {
+        themeBtn.textContent = "dark mode";
+      } else {
+        themeBtn.textContent = "light mode";
+      }
+    });
+    setInterval(showTime, 1000);
+  </script>
+  
+</body>
+</html>
