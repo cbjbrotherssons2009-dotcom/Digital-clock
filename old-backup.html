@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Clock</title>
+  <style>
+   
+  /* 1. डार्क मोड के रंग (एक ही जगह) */
+  :root {
+    --bg: #0f1115;
+    --card: #161922;
+    --border: #2a2f3d;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --accent: #7a99ee;
+    --btn-bg: #1f2937;
+    --btn-hover: #2d3748;
+    --pill-active-bg: #ffffff;
+    --pill-active-text: #111827;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  /* 2. लाइट मोड के रंग (सिर्फ़ यही 10 लाइन बदलेंगी पूरा ऐप!) */
+  body.light-mode {
+    --bg: #f5f5f7;
+    --card: #ffffff;
+    --border: #e5e7eb;
+    --text: #111827;
+    --muted: #6b7280;
+    --accent: #111827;
+    --btn-bg: #f3f4f6;
+    --btn-hover: #e5e7eb;
+    --pill-active-bg: #111827;
+    --pill-active-text: #ffffff;
+    --shadow: 0 10px 30px rgba(17, 24, 39, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 90px;
+    padding-left: 14px;
+    padding-right: 14px;
+    overflow-x: hidden;
+  }
+
+  /* तीनों स्क्रीन के लिए एक ही कार्ड डिज़ाइन */
+  .tab-content { display: none; text-align: center; }
+  .tab-content.active {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  box-sizing: border-box;
+  margin-left: auto;
+  margin-right: auto;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px 20px;
+  box-shadow: var(--shadow);
+}
+
+  h2 {
+    margin: 0 0 8px;
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  #clock, #stopwatch, #timerDisplay {
+    margin: 6px 0 12px;
+    font-size: 44px;
+    font-weight: 800;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #date, #timerTab p, #timerTab label, #timerTab span {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  /* सारे बटन और इनपुट एक ही स्टाइल से */
+  #stopwatchTab button, #timerTab button {
+    margin: 4px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--btn-bg);
+    color: var(--text);
+    cursor: pointer;
+  }
+  #stopwatchTab button:hover, #timerTab button:hover { background: var(--btn-hover); }
+
+  #timerTab input {
+    width: 68px;
+    padding: 6px 8px;
+    margin: 0 4px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--btn-bg);
+    color: var(--text);
+    text-align: center;
+  }
+
+  /* नीचे का नेविगेशन बार */
+  .bottom-nav {
+    position: fixed;
+    bottom: calc(50px + env(safe-area-inset-bottom));
+    width: min( 94vw, 420px);
+    left: 50%;
+    transform: translateX(-50%);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    padding: 6px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .nav-btn {
+    min-width: 0;
+    text-align: center;
+    line-height: 1;
+    font-size: 1.25rem;
+    padding: 8px 18px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .nav-btn.active {
+    background: var(--pill-active-bg);
+    color: var(--pill-active-text);
+    font-weight: 700;
+  }
+
+  /* कोने का Three-Dot मेन्यू */
+  .menu-wrap { position: fixed; top: 16px; right: 16px; z-index: 50; }
+  #menuBtn {
+    width: 38px; height: 38px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  .menu-dropdown {
+    display: none;
+    position: absolute;
+    top: 46px; right: 0;
+    min-width: 140px;
+    padding: 6px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+  .menu-dropdown.open { display: block; }
+  .menu-dropdown button {
+    width: 100%;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+  }
+  .menu-dropdown button:hover { background: var(--btn-hover); }
+
+  .lap-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px auto 0;
+  max-height: 120px;
+  overflow-y: auto;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.lap-list li {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+}
+      /* alarm tab design  */
+  #alarmTab {
+  display: none;
+}
+
+#alarmTab.active {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  height: 70vh;
+  min-height: 460px;
+  max-height: 620px;
+  padding-bottom: 84px;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-align: left;
+}
+
+.alarm-header h2 {
+  font-size: 2rem;
+  font-weight: 500;
+  margin: 0 0 4px;
+}
+
+.alarm-header p {
+  margin: 0 0 14px;
+  font-size: 0.92rem;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Empty state */
+.alarm-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: rgba(255, 255, 255, 0.22);
+  user-select: none;
+}
+
+.alarm-empty-text {
+  margin: 0;
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* List + internal scroll */
+#alarmTab .alarm-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.alarm-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.alarm-info {
+  opacity: 0.45;
+  transition: opacity 0.2s ease;
+}
+
+.alarm-list li.is-active .alarm-info {
+  opacity: 1;
+}
+
+.alarm-time-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.alarm-time-main {
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.alarm-time-ampm {
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.alarm-sub {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.65);
+  margin-top: 2px;
+}
+
+.alarm-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.alarm-toggle {
+  appearance: none;
+  width: 48px;
+  height: 26px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.alarm-toggle::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s ease;
+}
+
+.alarm-toggle:checked {
+  background: #22c55e;
+}
+
+.alarm-toggle:checked::after {
+  transform: translateX(22px);
+}
+
+.alarm-del-btn {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.alarm-del-btn:hover {
+  color: #f87171;
+}
+
+/* Inside-tab + button */
+#alarmTab .alarm-fab {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: none;
+  background: #22c55e;
+  color: #fff;
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(34, 197, 94, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+}
+
+/* New alarm modal */
+.alarm-modal {
+  position: fixed;
+  align-items: center;
+  padding: 16px 16px 96px;
+  inset: 0;
+  background: rgba(15, 17, 21, 0.45);
+  /* backdrop-filter: blur(8px); */
+  display: flex;
+  justify-content: center;
+  z-index: 999;
+}
+
+.new-alarm-sheet {
+  width: min(92vw, 420px);
+  height: auto;              /* height: 100% की जगह */
+  max-height: calc(100dvh -110px);          /* ज़्यादा बड़ा न हो */
+  border-radius: 20px;       /* गोल कोने, ताकि कार्ड जैसा लगे */
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  /* box-shadow: var(--shadow); */
+  box-shadow: none;
+  padding: 18px 20px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  margin:0 auto;
+}
+
+.na-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.na-header h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.na-icon-btn {
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 1.9rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.na-ring-in {
+  text-align: center;
+  margin: 10px 0 22px;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.na-picker-wrap {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  height: 150px;
+  margin: 4px 0 26px;
+}
+
+.na-picker-highlight {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 48px;
+  transform: translateY(-50%);
+  background: #1c1c1e;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.na-wheel {
+  position: relative;
+  z-index: 1;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  padding: 51px 0;
+  box-sizing: border-box;
+}
+
+.na-wheel::-webkit-scrollbar {
+  display: none;
+}
+
+.na-wheel-item {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  scroll-snap-align: center;
+  font-size: 1.15rem;
+  color: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+}
+
+.na-wheel-item.selected {
+  color: #fff;
+  font-size: 1.35rem;
+  font-weight: 500;
+}
+
+.na-repeat-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.na-pill {
+  padding: 12px 14px;
+  border-radius: 999px;
+  border: none;
+  background: #1c1c1e;
+  color: #fff;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.na-pill.active {
+  background: #e5e5ea;
+  color: #000;
+  font-weight: 600;
+}
+
+.na-days-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.na-day {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.75);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.na-day.active {
+  background: #22c55e;
+  border-color: #22c55e;
+  color: #000;
+  font-weight: 600;
+}
+
+.na-name-input {
+  width: 100%;
+  box-sizing: border-box;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 14px 2px 10px;
+  margin: 8px 0 14px;
+  color: #fff;
+  font-size: 1rem;
+  outline: none;
+}
+
+.na-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.na-option-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 2px;
+}
+
+.na-ringtone-row {
+  cursor: pointer;
+}
+
+.na-opt-title {
+  font-size: 1.05rem;
+}
+
+.na-opt-sub {
+  font-size: 0.85rem;
+  color: #22c55e;
+  margin-top: 2px;
+}
+
+.na-chevron {
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 1.2rem;
+}
+
+  /* media wala hissa  */
+  @media (max-width: 600px) {
+  body {
+    display: block;
+    min-height: 100dvh;
+    padding: 5px 7px 0;
+    overflow: hidden;
+  }
+
+  .tab-content.active,
+  #alarmTab.active {
+    max-width: 100%;
+    height: calc(100dvh - 73px);
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+  }
+
+  #alarmTab.active{
+    overflow: hidden;
+    padding-bottom: 70px;
+  }
+
+  .bottom-nav {
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: calc(100% - 20px);
+    max-width: 420px;
+  }
+}
+</style>
+</head>
+<body>
+   <!-- home/digital clock tab -->
+  <div id="clockTab" class="tab-content active">
+  <h2>Digital Clock</h2>
+  <h1 id="clock"></h1>
+  <p id="date"></p>
+  </div>
+
+ <!-- Alarm screen -->
+<div id="alarmTab" class="tab-content alarm-screen">
+  <div class="alarm-header">
+    <h2>Alarm</h2>
+    <p id="alarmStatus" class="hidden">No active alarm</p>
+  </div>
+
+  <!-- Empty state (0 alarms) -->
+  <div id="alarmEmptyState" class="alarm-empty">
+    <svg class="alarm-empty-icon" viewBox="0 0 64 64" width="76" height="76" aria-hidden="true">
+      <path d="M16 12L7 20M48 12l9 8" stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none" />
+      <circle cx="32" cy="36" r="21" fill="currentColor" />
+      <path d="M32 24v12l8 6" stroke="#050505" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+    </svg>
+    <p class="alarm-empty-text">No alarms</p>
+  </div>
+
+  <!-- Alarm list (internal scroll) -->
+  <ul id="alarmList" class="alarm-list hidden"></ul>
+
+  <!-- Inside-tab + button -->
+  <button id="openAlarmModalBtn" class="alarm-fab" type="button" aria-label="Add alarm">+</button>
+
+  <!-- New Alarm Full Screen Modal -->
+  <div id="alarmModal" class="alarm-modal hidden">
+    <div class="new-alarm-sheet">
+      <div class="na-header">
+        <button id="cancelAlarmBtn" class="na-icon-btn" type="button" aria-label="Cancel">×</button>
+        <h3 id="alarmModalTitle">New alarm</h3>
+        <button id="addAlarmBtn" class="na-icon-btn" type="button" aria-label="Save">✓</button>
+      </div>
+
+      <p id="naRingInText" class="na-ring-in">Alarm will ring in 1 day.</p>
+
+      <div class="na-picker-wrap">
+        <div class="na-picker-highlight"></div>
+        <div id="naHourWheel" class="na-wheel"></div>
+        <div id="naMinWheel" class="na-wheel"></div>
+        <div id="naAmPmWheel" class="na-wheel"></div>
+      </div>
+
+      <div class="na-repeat-row">
+        <button id="naRingOnceBtn" class="na-pill active" type="button">Ring once</button>
+        <button id="naCustomBtn" class="na-pill" type="button">Custom</button>
+      </div>
+
+      <div id="naDaysRow" class="na-days-row hidden">
+        <button type="button" class="na-day" data-day="Sun">S</button>
+        <button type="button" class="na-day" data-day="Mon">M</button>
+        <button type="button" class="na-day" data-day="Tue">T</button>
+        <button type="button" class="na-day" data-day="Wed">W</button>
+        <button type="button" class="na-day" data-day="Thu">T</button>
+        <button type="button" class="na-day" data-day="Fri">F</button>
+        <button type="button" class="na-day" data-day="Sat">S</button>
+      </div>
+
+      <input id="alarmLabelInput" class="na-name-input" type="text" placeholder="Alarm name" />
+
+      <div class="na-options">
+        <label class="na-option-row na-ringtone-row">
+          <div>
+            <div class="na-opt-title">Ringtone</div>
+            <div id="naRingtoneName" class="na-opt-sub">Default Beep</div>
+          </div>
+          <span class="na-chevron">&gt;</span>
+          <input id="naRingtoneInput" type="file" accept="audio/*" hidden />
+        </label>
+
+        <div class="na-option-row">
+          <span class="na-opt-title">Vibrate</span>
+          <input id="naVibrateToggle" type="checkbox" class="alarm-toggle" checked />
+        </div>
+
+        <div class="na-option-row">
+          <span class="na-opt-title">Snooze</span>
+          <input id="naSnoozeToggle" type="checkbox" class="alarm-toggle" checked />
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+        <!-- stopwatch screen -->
+   <div id="stopwatchTab" class="tab-content">
+    <h2>StopWatch</h2>
+    <div id="stopwatch">00:00:00</div>
+    <button id="startBtn" type="button">start</button>
+    <button id="pauseBtn" type="button">pause</button>
+    <button id="resetBtn" type="button">Reset</button>
+    <button id="LapBtn" type="button">Lap</button>
+    <ul id="lapList" class="lap-list"></ul>
+   </div>      
+            <!-- Timer screen -->
+   <div id="timerTab" class="tab-content">
+  <h2>Timer</h2>
+  <p>(Countdown)</p>
+
+  <div>
+    <input id="timerMin" type="number" min="0" value="1"> <label>min</label>
+    <input id="timerSec" type="number" min="0" max="59" value="0"><label>sec</label>
+  </div>
+
+  <div id="timerDisplay">01:00</div>
+ <div class="preset-row">
+  <button type="button" data-preset="10">10m</button>
+  <button type="button" data-preset="25">25m</button>
+  <button type="button" data-preset="50">50m</button>
+</div>
+  <button id="timerStartBtn" type="button">Start</button>
+  <button id="timerPauseBtn" type="button">Pause</button>
+  <button id="timerResetBtn" type="button">Reset</button>
+</div>
+
+    <!-- <nav class="bottom-nav" aria-label="primary navigation">
+      <button class="nav-btn active" type="button" onclick="showTab('clockTab',this)">Clock</button>
+      <button class="nav-btn" type="button" onclick="showTab('alarmTab',this)">Alarm</button>
+      <button class="nav-btn " type="button" onclick="showTab('stopwatchTab',this)">Stopwatch</button>
+      <button class="nav-btn" type="button" onclick="showTab('timerTab', this)">Timer</button>
+    </nav> -->
+
+    <nav class="bottom-nav" aria-label="Clock navigation">
+  <button class="nav-btn" type="button" onclick="showTab('clockTab', this)" title="Clock" aria-label="Clock">🕒</button>
+  <button class="nav-btn" type="button" onclick="showTab('alarmTab', this)" title="Alarm" aria-label="Alarm">⏰</button>
+  <button class="nav-btn" type="button" onclick="showTab('stopwatchTab', this)" title="Stopwatch" aria-label="Stopwatch">⏱️</button>
+  <button class="nav-btn" type="button" onclick="showTab('timerTab', this)" title="Timer" aria-label="Timer">⏳</button>
+</nav>
+
+    <div class="menu-wrap">
+  <button id="menuBtn" type="button" aria-label="Menu">⋮</button>
+  <div id="menuDropdown" class="menu-dropdown">
+    <button id="themeBtn" type="button">Light mode</button>
+  </div>
+</div>
+  <script>
+    function showTime() {
+      let time = new Date();
+      document.getElementById("clock").innerHTML = time.toLocaleTimeString();
+      document.getElementById("date").innerHTML = time.toLocaleDateString();
+    }
+
+    showTime();
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.addEventListener("click", function() {
+      document.body.classList.toggle("light-mode");
+      if (document.body.classList.contains("light-mode")) {
+        themeBtn.textContent = "dark mode";
+      } else {
+        themeBtn.textContent = "light mode";
+      }
+    });
+    setInterval(showTime, 1000);
+    function showTab(tabId, btn) {
+  document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
+  document.getElementById(tabId).classList.add("active");
+  btn.classList.add("active");
+}
+
+let swSeconds = 0;
+let swInterval = null;
+
+function renderStopwatch() {
+ const hrs = String(Math.floor(swSeconds / 3600)).padStart(2, "0");
+const mins = String(Math.floor((swSeconds % 3600) / 60)).padStart(2, "0");
+const secs = String(swSeconds % 60).padStart(2, "0");
+document.getElementById("stopwatch").textContent = `${hrs}:${mins}:${secs}`;
+}
+
+document.getElementById("startBtn").onclick = () => {
+  if (swInterval) return;
+  swInterval = setInterval(() => {
+    swSeconds++;
+    renderStopwatch();
+  }, 1000);
+};
+
+document.getElementById("pauseBtn").onclick = () => {
+  clearInterval(swInterval);
+  swInterval = null;
+};
+
+document.getElementById("resetBtn").onclick = () => {
+  clearInterval(swInterval);
+  swInterval = null;
+  swSeconds = 0;
+  renderStopwatch();
+};
+let timerRemaining = 60;
+let timerInterval = null;
+
+function renderTimer() {
+  const mins = String(Math.floor(timerRemaining / 60)).padStart(2, "0");
+  const secs = String(timerRemaining % 60).padStart(2, "0");
+  document.getElementById("timerDisplay").textContent = `${mins}:${secs}`;
+}
+
+function syncTimerInputs() {
+  const mins = Math.max(0, Number(document.getElementById("timerMin").value) || 0);
+  const secs = Math.min(59, Math.max(0, Number(document.getElementById("timerSec").value) || 0));
+  timerRemaining = mins * 60 + secs;
+  renderTimer();
+}
+
+document.getElementById("timerMin").addEventListener("input", syncTimerInputs);
+document.getElementById("timerSec").addEventListener("input", syncTimerInputs);
+
+document.getElementById("timerStartBtn").onclick = () => {
+  if (timerInterval) return;
+  if (timerRemaining <= 0) syncTimerInputs();
+  if (timerRemaining <= 0) return;
+
+  timerInterval = setInterval(() => {
+    timerRemaining--;
+    renderTimer();
+    if (timerRemaining <= 0) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      playTimerBeep();
+    }
+  }, 1000);
+};
+
+document.getElementById("timerPauseBtn").onclick = () => {
+  clearInterval(timerInterval);
+  timerInterval = null;
+};
+
+document.getElementById("timerResetBtn").onclick = () => {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  syncTimerInputs();
+};
+
+renderTimer();
+const menuBtn = document.getElementById("menuBtn");
+const menuDropdown = document.getElementById("menuDropdown");
+
+menuBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  menuDropdown.classList.toggle("open");
+});
+
+document.addEventListener("click", () => {
+  menuDropdown.classList.remove("open");
+});
+const PRESET_KEY = "digitalClockTimerMin";
+
+function playTimerBeep() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+  const ctx = new AudioCtx();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = "sine";
+  osc.frequency.value = 880;
+  gain.gain.value = 0.15;
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start();
+  setTimeout(() => {
+    osc.stop();
+    ctx.close();
+  }, 450);
+}
+
+function applyPreset(minutes) {
+  clearInterval(timerInterval);
+  timerInterval = null;
+
+  document.getElementById("timerMin").value = minutes;
+  document.getElementById("timerSec").value = 0;
+  timerRemaining = minutes * 60;
+  renderTimer();
+
+  localStorage.setItem(PRESET_KEY, String(minutes));
+}
+
+document.querySelectorAll("[data-preset]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    applyPreset(Number(btn.dataset.preset));
+  });
+});
+
+const savedPreset = Number(localStorage.getItem(PRESET_KEY));
+if (savedPreset > 0) {
+  applyPreset(savedPreset);
+}
+
+(() => {
+  const lapBtn = document.getElementById("lapBtn");
+  const lapList = document.getElementById("lapList");
+  const stopwatchEl = document.getElementById("stopwatch");
+  const resetBtn = document.getElementById("resetBtn");
+  let lapCount = 0;
+
+  if (!lapBtn || !lapList || !stopwatchEl) return;
+
+  lapBtn.addEventListener("click", () => {
+    const currentText = stopwatchEl.textContent.trim();
+    if (!currentText || currentText === "00:00:00") return;
+
+    lapCount += 1;
+    const li = document.createElement("li");
+
+    const label = document.createElement("span");
+    label.textContent = `Lap ${lapCount}`;
+
+    const value = document.createElement("span");
+    value.textContent = currentText;
+
+    li.append(label, value);
+    lapList.prepend(li);
+  });
+
+  if (resetBtn) {
+    resetBtn.addEventListener("click", () => {
+      lapList.innerHTML = "";
+      lapCount = 0;
+    });
+  }
+})();
+
+      // alarm tab ka java screept code 
+ (() => {
+  const ALARM_KEY = "digitalClockAlarms";
+  const alarmList = document.getElementById("alarmList");
+  const alarmEmptyState = document.getElementById("alarmEmptyState");
+  const alarmStatus = document.getElementById("alarmStatus");
+  const openModalBtn = document.getElementById("openAlarmModalBtn");
+  const alarmModal = document.getElementById("alarmModal");
+  const alarmModalTitle = document.getElementById("alarm-modal-title");
+  const cancelAlarmBtn = document.getElementById("cancelAlarmBtn");
+  const addAlarmBtn = document.getElementById("addAlarmBtn");
+  const alarmLabelInput = document.getElementById("alarmLabelInput");
+  const naRingInText = document.getElementById("naRingInText");
+
+  const hourWheel = document.getElementById("naHourWheel");
+  const minWheel = document.getElementById("naMinWheel");
+  const ampmWheel = document.getElementById("naAmPmWheel");
+  const ringOnceBtn = document.getElementById("naRingOnceBtn");
+  const customBtn = document.getElementById("naCustomBtn");
+  const daysRow = document.getElementById("naDaysRow");
+  const ringtoneInput = document.getElementById("naRingtoneInput");
+  const ringtoneNameEl = document.getElementById("naRingtoneName");
+  const vibrateToggle = document.getElementById("naVibrateToggle");
+  const snoozeToggle = document.getElementById("naSnoozeToggle");
+
+  if (!alarmList || !openModalBtn || !alarmModal || !hourWheel) return;
+
+  const WEEK_DAYS = [
+    { key: "Sun", full: "Sunday" },
+    { key: "Mon", full: "Monday" },
+    { key: "Tue", full: "Tuesday" },
+    { key: "Wed", full: "Wednesday" },
+    { key: "Thu", full: "Thursday" },
+    { key: "Fri", full: "Friday" },
+    { key: "Sat", full: "Saturday" },
+  ];
+
+  let alarms = JSON.parse(localStorage.getItem(ALARM_KEY) || "[]");
+  let lastTriggeredKey = "";
+  let repeatMode = "once";
+  let selectedDays = [];
+  let selectedRingtoneName = "Default Beep";
+  let selectedRingtoneUrl = null;
+  let customAudio = null;
+  let editingIndex = null;
+
+  const ITEM_H = 48;
+  let selHour = 7;
+  let selMin = 0;
+  let selAmPm = "AM";
+
+  function saveAlarms() {
+    localStorage.setItem(ALARM_KEY, JSON.stringify(alarms));
+  }
+
+  function buildWheel(el, values, formatFn, onSelect) {
+    el.innerHTML = "";
+    values.forEach((val) => {
+      const div = document.createElement("div");
+      div.className = "na-wheel-item";
+      div.textContent = formatFn(val);
+      div.addEventListener("click", () => {
+        const idx = values.indexOf(val);
+        el.scrollTo({ top: idx * ITEM_H, behavior: "smooth" });
+      });
+      el.appendChild(div);
+    });
+
+    el.addEventListener("scroll", () => {
+      const idx = Math.max(0, Math.min(values.length - 1, Math.round(el.scrollTop / ITEM_H)));
+      Array.from(el.children).forEach((child, i) => child.classList.toggle("selected", i === idx));
+      onSelect(values[idx]);
+      updateModalRingIn();
+    });
+  }
+
+  function getSelected24Hour() {
+    let h = selHour % 12;
+    if (selAmPm === "PM") h += 12;
+    return `${String(h).padStart(2, "0")}:${String(selMin).padStart(2, "0")}`;
+  }
+
+  function parse24HourTo12(time24) {
+    const [hStr, mStr] = time24.split(":");
+    let h = Number(hStr);
+    const ampm = h >= 12 ? "PM" : "AM";
+    h = h % 12 || 12;
+    return { hour: h, minute: Number(mStr), ampm };
+  }
+
+  function format12Hour(time24) {
+    const [hStr, mStr] = time24.split(":");
+    let h = Number(hStr);
+    const ampm = h >= 12 ? "PM" : "AM";
+    h = h % 12 || 12;
+    return { main: `${h}:${mStr}`, ampm };
+  }
+
+  function formatRepeatLabel(alarm) {
+    if (alarm.repeat !== "custom" || !Array.isArray(alarm.days) || alarm.days.length === 0) {
+      return "Ring once";
+    }
+
+    const uniqueDays = WEEK_DAYS
+      .filter((d) => alarm.days.includes(d.key))
+      .map((d) => d.full);
+
+    if (uniqueDays.length === 7) {
+      return "Everyday";
+    }
+
+    return uniqueDays.join(", ");
+  }
+
+  function setRepeatUI(mode, days = []) {
+    repeatMode = mode;
+    selectedDays = [...days];
+    const isCustom = mode === "custom";
+    ringOnceBtn.classList.toggle("active", !isCustom);
+    customBtn.classList.toggle("active", isCustom);
+    daysRow.classList.toggle("hidden", !isCustom);
+    daysRow.querySelectorAll(".na-day").forEach((btn) => {
+      btn.classList.toggle("active", selectedDays.includes(btn.dataset.day));
+    });
+  }
+
+  function updateModalRingIn() {
+    if (!naRingInText) return;
+    const now = new Date();
+    const [h, m] = getSelected24Hour().split(":").map(Number);
+    const target = new Date(now);
+    target.setHours(h, m, 0, 0);
+    if (target <= now) target.setDate(target.getDate() + 1);
+    const totalMins = Math.ceil((target - now) / 60000);
+    naRingInText.textContent = `Alarm will ring in ${Math.floor(totalMins / 60)} h ${totalMins % 60} min.`;
+  }
+
+  function setWheelValue(el, values, targetVal) {
+    const idx = Math.max(0, values.indexOf(targetVal));
+    el.scrollTop = idx * ITEM_H;
+    Array.from(el.children).forEach((child, i) => child.classList.toggle("selected", i === idx));
+  }
+
+  const hours = Array.from({ length: 12 }, (_, i) => i + 1);
+  const mins = Array.from({ length: 60 }, (_, i) => i);
+  const ampms = ["AM", "PM"];
+
+  buildWheel(hourWheel, hours, (v) => `${v} h`, (v) => (selHour = v));
+  buildWheel(minWheel, mins, (v) => `${String(v).padStart(2, "0")} min`, (v) => (selMin = v));
+  buildWheel(ampmWheel, ampms, (v) => v, (v) => (selAmPm = v));
+
+  function updateNextAlarmText() {
+    if (!alarmStatus) return;
+    const enabled = alarms.filter((a) => a.enabled);
+    if (enabled.length === 0) {
+      alarmStatus.textContent = "No active alarm";
+      return;
+    }
+    const now = new Date();
+    let minDiffMs = Infinity;
+    enabled.forEach((a) => {
+      const [h, m] = a.time.split(":").map(Number);
+      const target = new Date(now);
+      target.setHours(h, m, 0, 0);
+      if (target <= now) target.setDate(target.getDate() + 1);
+      const diff = target - now;
+      if (diff < minDiffMs) minDiffMs = diff;
+    });
+    const totalMins = Math.ceil(minDiffMs / 60000);
+    alarmStatus.textContent = `Alarm will ring in ${Math.floor(totalMins / 60)} h ${totalMins % 60} min.`;
+  }
+
+  function openModalForNew() {
+    editingIndex = null;
+    if (alarmModalTitle) alarmModalTitle.textContent = "New alarm";
+    const now = new Date();
+    const h = now.getHours();
+    selAmPm = h >= 12 ? "PM" : "AM";
+    selHour = h % 12 || 12;
+    selMin = now.getMinutes();
+
+    alarmLabelInput.value = "";
+    setRepeatUI("once", []);
+    selectedRingtoneName = "Default Beep";
+    selectedRingtoneUrl = null;
+    customAudio = null;
+    ringtoneNameEl.textContent = "Default Beep";
+    vibrateToggle.checked = true;
+    snoozeToggle.checked = true;
+
+    alarmModal.classList.remove("hidden");
+    requestAnimationFrame(() => {
+      setWheelValue(hourWheel, hours, selHour);
+      setWheelValue(minWheel, mins, selMin);
+      setWheelValue(ampmWheel, ampms, selAmPm);
+      updateModalRingIn();
+    });
+  }
+
+  function openModalForEdit(index) {
+    const alarm = alarms[index];
+    if (!alarm) return;
+    editingIndex = index;
+    if (alarmModalTitle) alarmModalTitle.textContent = "Edit alarm";
+
+    const parsed = parse24HourTo12(alarm.time);
+    selHour = parsed.hour;
+    selMin = parsed.minute;
+    selAmPm = parsed.ampm;
+
+    alarmLabelInput.value = alarm.label || "";
+    setRepeatUI(alarm.repeat || "once", alarm.days || []);
+    selectedRingtoneName = alarm.ringtone || "Default Beep";
+    ringtoneNameEl.textContent = selectedRingtoneName;
+    vibrateToggle.checked = alarm.vibrate !== false;
+    snoozeToggle.checked = alarm.snooze !== false;
+
+    alarmModal.classList.remove("hidden");
+    requestAnimationFrame(() => {
+      setWheelValue(hourWheel, hours, selHour);
+      setWheelValue(minWheel, mins, selMin);
+      setWheelValue(ampmWheel, ampms, selAmPm);
+      updateModalRingIn();
+    });
+  }
+
+  function renderAlarms() {
+    alarmList.innerHTML = "";
+    const hasAlarms = alarms.length > 0;
+    if (alarmEmptyState) alarmEmptyState.classList.toggle("hidden", hasAlarms);
+    alarmList.classList.toggle("hidden", !hasAlarms);
+    if (alarmStatus) alarmStatus.classList.toggle("hidden", !hasAlarms);
+
+    alarms.forEach((alarm, index) => {
+      const li = document.createElement("li");
+      if (alarm.enabled) li.classList.add("is-active");
+
+      const { main, ampm } = format12Hour(alarm.time);
+      const repeatLabel = formatRepeatLabel(alarm);
+      const subText = alarm.label ? `${alarm.label} • ${repeatLabel}` : repeatLabel;
+
+      const info = document.createElement("div");
+      info.className = "alarm-info";
+      info.style.cursor = "pointer";
+      info.innerHTML = `
+        <div class="alarm-time-row">
+          <span class="alarm-time-main">${main}</span>
+          <span class="alarm-time-ampm">${ampm}</span>
+        </div>
+        <div class="alarm-sub">${subText}</div>
+      `;
+      info.addEventListener("click", () => openModalForEdit(index));
+
+      const actions = document.createElement("div");
+      actions.className = "alarm-actions";
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "alarm-del-btn";
+      delBtn.textContent = "×";
+      delBtn.addEventListener("click", () => {
+        if (confirm("Delete this alarm?")) {
+          alarms.splice(index, 1);
+          saveAlarms();
+          renderAlarms();
+        }
+      });
+
+      const toggle = document.createElement("input");
+      toggle.type = "checkbox";
+      toggle.className = "alarm-toggle";
+      toggle.checked = alarm.enabled;
+      toggle.addEventListener("change", () => {
+        alarms[index].enabled = toggle.checked;
+        saveAlarms();
+        renderAlarms();
+      });
+
+      actions.append(delBtn, toggle);
+      li.append(info, actions);
+      alarmList.appendChild(li);
+    });
+
+    updateNextAlarmText();
+  }
+
+  ringOnceBtn.addEventListener("click", () => setRepeatUI("once", []));
+  customBtn.addEventListener("click", () => setRepeatUI("custom", selectedDays));
+
+  daysRow.querySelectorAll(".na-day").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const day = btn.dataset.day;
+      btn.classList.toggle("active");
+      selectedDays = selectedDays.includes(day)
+        ? selectedDays.filter((d) => d !== day)
+        : [...selectedDays, day];
+    });
+  });
+
+  ringtoneInput.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    selectedRingtoneName = file.name;
+    selectedRingtoneUrl = URL.createObjectURL(file);
+    ringtoneNameEl.textContent = file.name;
+    customAudio = new Audio(selectedRingtoneUrl);
+  });
+
+  openModalBtn.addEventListener("click", openModalForNew);
+
+  cancelAlarmBtn.addEventListener("click", () => {
+    editingIndex = null;
+    alarmModal.classList.add("hidden");
+  });
+
+  addAlarmBtn.addEventListener("click", () => {
+    const updatedAlarm = {
+      time: getSelected24Hour(),
+      label: alarmLabelInput.value.trim(),
+      enabled: editingIndex !== null ? alarms[editingIndex].enabled : true,
+      repeat: repeatMode,
+      days: repeatMode === "custom" ? [...selectedDays] : [],
+      ringtone: selectedRingtoneName,
+      vibrate: vibrateToggle.checked,
+      snooze: snoozeToggle.checked,
+    };
+
+    if (editingIndex !== null) {
+      alarms[editingIndex] = updatedAlarm;
+    } else {
+      alarms.push(updatedAlarm);
+    }
+
+    editingIndex = null;
+    alarmLabelInput.value = "";
+    alarmModal.classList.add("hidden");
+    saveAlarms();
+    renderAlarms();
+  });
+
+  setInterval(() => {
+    const now = new Date();
+    const currentHHMM = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    const triggerKey = `${now.toDateString()}-${currentHHMM}`;
+
+    if (lastTriggeredKey !== triggerKey) {
+      const hit = alarms.find((a) => a.enabled && a.time === currentHHMM);
+      if (hit) {
+        lastTriggeredKey = triggerKey;
+        if (customAudio && hit.ringtone !== "Default Beep") {
+          customAudio.play().catch(() => {});
+        } else if (typeof playTimerBeep === "function") {
+          playTimerBeep();
+          setTimeout(playTimerBeep, 600);
+        }
+        if (hit.vibrate && navigator.vibrate) navigator.vibrate([300, 150, 300]);
+        alert(`Alarm: ${hit.label || `${format12Hour(currentHHMM).main} ${format12Hour(currentHHMM).ampm}`}`);
+      }
+    }
+    updateNextAlarmText();
+  }, 10000);
+
+  renderAlarms();
+})();
+  </script>
+  
+</body>
+</html>
