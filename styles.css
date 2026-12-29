@@ -52,7 +52,11 @@
   }
 
   /* तीनों स्क्रीन के लिए एक ही कार्ड डिज़ाइन */
-  .tab-content { display: none; text-align: center; }
+  .tab-content {
+    display: none;
+    text-align: center;
+  }
+
   .tab-content.active {
   display: block;
   width: 100%;
@@ -75,8 +79,46 @@
     text-transform: uppercase;
   }
 
+  /* Sab tabs ke header ko ALARM jaisa bada aur ek jaisa karne ke liye */
+/* .app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+} */
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.app-header,
+.alarm-header {
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+
+
+.app-header .app-title,
+.alarm-header h2 {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
   #clock, #stopwatch, #timerDisplay {
-    margin: 6px 0 12px;
+    margin: 90px 0 12px;
     font-size: 44px;
     font-weight: 800;
     color: var(--accent);
@@ -111,6 +153,57 @@
     color: var(--text);
     text-align: center;
   }
+
+ .timer-picker {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  align-items: center;
+  max-width: 300px;
+  margin: 12px auto 18px;
+}
+
+.timer-wheel {
+  height: 180px;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  padding: 60px 0;
+  box-sizing: border-box;
+}
+
+.timer-wheel::-webkit-scrollbar {
+  display: none;
+}
+
+.timer-wheel-item {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  scroll-snap-align: center;
+  font-size: 2rem;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.timer-wheel-item.selected {
+  color: var(--text);
+  font-size: 2.6rem;
+  font-weight: 500;
+}
+
+.timer-colon {
+  font-size: 3rem;
+  color: var(--muted);
+  font-weight: 200;
+  opacity: 5;
+  user-select: none;
+  padding-bottom: 4px;
+}
 
 /* ===== Bottom Navigation ===== */
   .bottom-nav {
@@ -150,16 +243,20 @@
   }
 
   /* कोने का Three-Dot मेन्यू */
-  .menu-wrap { position: fixed; top: 16px; right: 16px; z-index: 50; }
+  .menu-wrap {
+    position: relative;
+  }
+
   #menuBtn {
-    width: 38px; height: 38px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--card);
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    border: none;
+    background: transparent;
     color: var(--text);
-    font-size: 20px;
+    font-size: 22px;
     cursor: pointer;
-    box-shadow: var(--shadow);
+    box-shadow: none;
   }
   .menu-dropdown {
     display: none;
@@ -223,7 +320,7 @@
 }
 
 .alarm-header h2 {
-  font-size: 2rem;
+  font-size: 1.7rem;
   font-weight: 500;
   margin: 0 0 4px;
 }
@@ -359,7 +456,7 @@
 #alarmTab .alarm-fab {
   position: absolute;
   left: 50%;
-  bottom: 16px;
+  bottom: 95px;
   transform: translateX(-50%);
   width: 56px;
   height: 56px;
@@ -374,7 +471,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 5;
+  z-index: 25;
 }
 
 /* New alarm modal */
@@ -591,14 +688,14 @@
     display: block;
     height: 100dvh;
     min-height: 100dvh;
-    padding: 6px 7px calc(68px + env(safe-area-inset-bottom));
+    padding: 2px 2px calc(68px + env(safe-area-inset-bottom));
     overflow: hidden;
   }
 
   .tab-content.active,
   #alarmTab.active {
     max-width: 100%;
-    height: calc(100dvh - 82px - env(safe-area-inset-bottom));
+    height: calc(100dvh - 5px - env(safe-area-inset-bottom));
     min-height: 0;
     max-height: none;
     border-radius: 16px;
@@ -611,7 +708,7 @@
   }
 
   .bottom-nav {
-    bottom: calc(12px + env(safe-area-inset-bottom));
+    bottom: calc(24px + env(safe-area-inset-bottom));
     width: calc(100% - 20px);
     max-width: 420px;
     z-index: 900;
@@ -636,9 +733,14 @@
 /* ===== Small Phone Layout (320px to 430px+) ===== */
 @media (min-width: 320px) and (max-width: 430px) {
   #clock,
-  #stopwatch,
+  #stopwatch{
+     font-size: clamp(38px, 11vw, 44px);
+    margin: 250px 0 12px;
+  }
+
   #timerDisplay {
     font-size: clamp(38px, 11vw, 44px);
+    margin: 30px 0 12px;
   }
 
   .new-alarm-sheet {
@@ -657,4 +759,80 @@
   .nav-btn {
     padding: 8px 10px;
   }
+}
+
+.timer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 14px 0 18px;
+}
+
+.timer-fab {
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+}
+
+.timer-fab-primary {
+  background: var(--accent);
+  color: #0b1120;
+  border-color: transparent;
+  font-weight: 700;
+}
+
+.timer-fab-secondary {
+  width: 48px;
+  height: 48px;
+  background: var(--btn-bg);
+  color: var(--text);
+}
+
+.timer-fab:active {
+  transform: scale(0.94);
+}
+
+.timer-preset-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 340px;
+  margin: 0 auto 16px;
+}
+
+.timer-preset-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--btn-bg);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.timer-preset-card:active {
+  transform: scale(0.98);
+}
+
+.timer-preset-title {
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.timer-preset-time {
+  font-size: 0.95rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }

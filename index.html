@@ -13,13 +13,13 @@
 <!-- home/digital clock tab -->
   <div id="clockTab" class="tab-content active">
   <header class="app-header">
-    <h2 class="app-title">DIGITAL CLOCK</h2>
-    
+    <h2 class="app-title">CLOCK</h2>
     <div class="menu-wrap">
-  <button id="menuBtn" type="button" aria-label="Menu">⋮</button>
-  <div id="menuDropdown" class="menu-dropdown">
-    <button id="themeBtn" type="button">Light mode</button>
-  </div>
+      <button id="menuBtn" type="button" aria-label="Menu">⋮</button>
+      <div id="menuDropdown" class="menu-dropdown">
+        <button id="themeBtn" type="button">Light mode</button>
+      </div>
+    </div>
   </header>
 
   <main class="clock-body">
@@ -114,33 +114,57 @@
 
         <!-- stopwatch screen -->
    <div id="stopwatchTab" class="tab-content">
-    <h2>StopWatch</h2>
+
+    <header class="app-header">
+    <h2 class="app-title">StopWatch</h2>
+    </header>
+
     <div id="stopwatch">00:00:00</div>
     <button id="startBtn" type="button">start</button>
     <button id="pauseBtn" type="button">pause</button>
     <button id="resetBtn" type="button">Reset</button>
     <button id="LapBtn" type="button">Lap</button>
     <ul id="lapList" class="lap-list"></ul>
-   </div>      
+   </div>
             <!-- Timer screen -->
    <div id="timerTab" class="tab-content">
-  <h2>Timer</h2>
-  <p>(Countdown)</p>
 
-  <div>
-    <input id="timerMin" type="number" min="0" value="1"> <label>min</label>
-    <input id="timerSec" type="number" min="0" max="59" value="0"><label>sec</label>
-  </div>
+    <header class="app-header">
+    <h2 class="app-title">timer</h2>
+    </header>
 
-  <div id="timerDisplay">01:00</div>
- <div class="preset-row">
-  <button type="button" data-preset="10">10m</button>
-  <button type="button" data-preset="25">25m</button>
-  <button type="button" data-preset="50">50m</button>
+ <div class="timer-picker">
+  <div id="timerHourWheel" class="timer-wheel" role="listbox" aria-label="Hours"></div>
+  <span class="timer-colon">:</span>
+  <div id="timerMinWheel" class="timer-wheel" role="listbox" aria-label="Minutes"></div>
+  <span class="timer-colon">:</span>
+  <div id="timerSecWheel" class="timer-wheel" role="listbox" aria-label="Seconds"></div>
 </div>
-  <button id="timerStartBtn" type="button">Start</button>
-  <button id="timerPauseBtn" type="button">Pause</button>
-  <button id="timerResetBtn" type="button">Reset</button>
+
+  <div id="timerDisplay">00:00:00</div>
+ <div class="timer-actions">
+  <button id="timerToggleBtn" class="timer-fab timer-fab-primary" type="button" aria-label="Start or Pause timer">
+    ▶
+  </button>
+  <button id="timerResetBtn" class="timer-fab timer-fab-secondary" type="button" aria-label="Reset timer">
+    ↻
+  </button>
+</div>
+
+<div class="timer-preset-cards">
+  <button type="button" class="timer-preset-card" data-preset="10">
+    <span class="timer-preset-title">Focus</span>
+    <span class="timer-preset-time">10:00</span>
+  </button>
+  <button type="button" class="timer-preset-card" data-preset="25">
+    <span class="timer-preset-title">Pomodoro</span>
+    <span class="timer-preset-time">25:00</span>
+  </button>
+  <button type="button" class="timer-preset-card" data-preset="50">
+    <span class="timer-preset-title">Deep Work</span>
+    <span class="timer-preset-time">50:00</span>
+  </button>
+</div>
 </div>
 
     <!-- ===== Bottom Navigation ===== -->

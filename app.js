@@ -1,32 +1,37 @@
 // ===== Clock and Shared State =====
 function showTime() {
-      let time = new Date();
-      document.getElementById("clock").innerHTML = time.toLocaleTimeString();
-      document.getElementById("date").innerHTML = time.toLocaleDateString();
-    }
+  const time = new Date();
+  const clockEl = document.getElementById("clock");
+  const dateEl = document.getElementById("date");
+  if (clockEl) clockEl.innerHTML = time.toLocaleTimeString();
+  if (dateEl) dateEl.innerHTML = time.toLocaleDateString();
+}
 
-    showTime();
-    const THEME_KEY = "digitalClockTheme";
-    const themeBtn = document.getElementById("themeBtn");
-    const savedTheme = localStorage.getItem(THEME_KEY);
+showTime();
+setInterval(showTime, 1000);
 
-    if (savedTheme === "light") document.body.classList.add("light-mode");
-    themeBtn.textContent = document.body.classList.contains("light-mode") ? "dark mode" : "light mode";
+const THEME_KEY = "digitalClockTheme";
+const themeBtn = document.getElementById("themeBtn");
+const savedTheme = localStorage.getItem(THEME_KEY);
 
-    themeBtn.addEventListener("click", function() {
-      document.body.classList.toggle("light-mode");
-      const isLight = document.body.classList.contains("light-mode");
-      themeBtn.textContent = isLight ? "dark mode" : "light mode";
-      localStorage.setItem(THEME_KEY, isLight ? "light" : "dark");
-    });
-    setInterval(showTime, 1000);
+if (savedTheme === "light") document.body.classList.add("light-mode");
+if (themeBtn) {
+  themeBtn.textContent = document.body.classList.contains("light-mode") ? "dark mode" : "light mode";
+  themeBtn.addEventListener("click", function () {
+    document.body.classList.toggle("light-mode");
+    const isLight = document.body.classList.contains("light-mode");
+    themeBtn.textContent = isLight ? "dark mode" : "light mode";
+    localStorage.setItem(THEME_KEY, isLight ? "light" : "dark");
+  });
+}
 
 // ===== Navigation =====
-    function showTab(tabId, btn) {
-  document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
-  document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
-  document.getElementById(tabId).classList.add("active");
-  btn.classList.add("active");
+function showTab(tabId, btn) {
+  document.querySelectorAll(".tab-content").forEach((el) => el.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach((el) => el.classList.remove("active"));
+  const targetTab = document.getElementById(tabId);
+  if (targetTab) targetTab.classList.add("active");
+  if (btn) btn.classList.add("active");
 }
 
 document.querySelectorAll(".nav-btn[data-tab]").forEach((button) => {
@@ -38,93 +43,150 @@ let swSeconds = 0;
 let swInterval = null;
 
 function renderStopwatch() {
- const hrs = String(Math.floor(swSeconds / 3600)).padStart(2, "0");
-const mins = String(Math.floor((swSeconds % 3600) / 60)).padStart(2, "0");
-const secs = String(swSeconds % 60).padStart(2, "0");
-document.getElementById("stopwatch").textContent = `${hrs}:${mins}:${secs}`;
+  const hrs = String(Math.floor(swSeconds / 3600)).padStart(2, "0");
+  const mins = String(Math.floor((swSeconds % 3600) / 60)).padStart(2, "0");
+  const secs = String(swSeconds % 60).padStart(2, "0");
+  const swEl = document.getElementById("stopwatch");
+  if (swEl) swEl.textContent = `${hrs}:${mins}:${secs}`;
 }
 
-document.getElementById("startBtn").onclick = () => {
-  if (swInterval) return;
-  swInterval = setInterval(() => {
-    swSeconds++;
+const startBtn = document.getElementById("startBtn");
+const pauseBtn = document.getElementById("pauseBtn");
+const resetBtn = document.getElementById("resetBtn");
+
+if (startBtn) {
+  startBtn.onclick = () => {
+    if (swInterval) return;
+    swInterval = setInterval(() => {
+      swSeconds++;
+      renderStopwatch();
+    }, 1000);
+  };
+}
+
+if (pauseBtn) {
+  pauseBtn.onclick = () => {
+    clearInterval(swInterval);
+    swInterval = null;
+  };
+}
+
+if (resetBtn) {
+  resetBtn.onclick = () => {
+    clearInterval(swInterval);
+    swInterval = null;
+    swSeconds = 0;
     renderStopwatch();
-  }, 1000);
-};
+  };
+}
 
-document.getElementById("pauseBtn").onclick = () => {
-  clearInterval(swInterval);
-  swInterval = null;
-};
+renderStopwatch();
 
-document.getElementById("resetBtn").onclick = () => {
-  clearInterval(swInterval);
-  swInterval = null;
-  swSeconds = 0;
-  renderStopwatch();
-};
+// ===== Shared Loop Wheel Helper (Timer + Alarm) =====
+function createLoopWheel(el, values, formatFn, itemHeight, initialValue, onSelect) {
+  if (!el) return { setValue: () => {}, getValue: () => initialValue };
 
-// ===== Timer =====
+  const count = values.length;
+  const repeat = 3;
+  const total = count * repeat;
+  let currentValue = initialValue;
+  let isRecentering = false;
+
+  el.innerHTML = "";
+  for (let i = 0; i < total; i++) {
+    const val = values[i % count];
+    const div = document.createElement("div");
+    div.className = "timer-wheel-item";
+    div.textContent = formatFn(val);
+    div.dataset.value = String(val);
+    div.addEventListener("click", () => {
+      el.scrollTo({ top: i * itemHeight, behavior: "smooth" });
+    });
+    el.appendChild(div);
+  }
+
+  function highlightIndex(idx) {
+    Array.from(el.children).forEach((child, i) => {
+      child.classList.toggle("selected", i === idx);
+    });
+  }
+
+  function jumpToMiddle(targetVal, smooth = false) {
+    const valIdx = Math.max(0, values.indexOf(targetVal));
+    const targetScroll = (count + valIdx) * itemHeight;
+    currentValue = values[valIdx];
+
+    if (smooth) {
+      el.scrollTo({ top: targetScroll, behavior: "smooth" });
+    } else {
+      const prevSnap = el.style.scrollSnapType;
+      el.style.scrollSnapType = "none";
+      el.scrollTop = targetScroll;
+      requestAnimationFrame(() => {
+        el.style.scrollSnapType = prevSnap || "y mandatory";
+      });
+    }
+    highlightIndex(count + valIdx);
+    onSelect(currentValue);
+  }
+
+  function syncOnScroll(allowRecenter) {
+    if (isRecentering) return;
+    let idx = Math.round(el.scrollTop / itemHeight);
+    idx = Math.max(0, Math.min(total - 1, idx));
+
+    if (allowRecenter) {
+      if (idx < count) {
+        idx += count;
+        isRecentering = true;
+        const prevSnap = el.style.scrollSnapType;
+        el.style.scrollSnapType = "none";
+        el.scrollTop = idx * itemHeight;
+        requestAnimationFrame(() => {
+          el.style.scrollSnapType = prevSnap || "y mandatory";
+          isRecentering = false;
+        });
+      } else if (idx >= count * 2) {
+        idx -= count;
+        isRecentering = true;
+        const prevSnap = el.style.scrollSnapType;
+        el.style.scrollSnapType = "none";
+        el.scrollTop = idx * itemHeight;
+        requestAnimationFrame(() => {
+          el.style.scrollSnapType = prevSnap || "y mandatory";
+          isRecentering = false;
+        });
+      }
+    }
+
+    currentValue = values[idx % count];
+    highlightIndex(idx);
+    onSelect(currentValue);
+  }
+
+  jumpToMiddle(initialValue, false);
+
+  let scrollTimer = null;
+  el.addEventListener("scroll", () => {
+    syncOnScroll(false);
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => syncOnScroll(true), 90);
+  });
+
+  return {
+    setValue: (val, smooth = false) => jumpToMiddle(val, smooth),
+    getValue: () => currentValue,
+  };
+}
+
+// ===== Timer (with Loop Wheels) =====
+// ===== Timer (Hour : Min : Sec Loop Wheels) =====
+const PRESET_KEY = "digitalClockTimerMin";
 let timerRemaining = 60;
 let timerInterval = null;
-
-function renderTimer() {
-  const mins = String(Math.floor(timerRemaining / 60)).padStart(2, "0");
-  const secs = String(timerRemaining % 60).padStart(2, "0");
-  document.getElementById("timerDisplay").textContent = `${mins}:${secs}`;
-}
-
-function syncTimerInputs() {
-  const mins = Math.max(0, Number(document.getElementById("timerMin").value) || 0);
-  const secs = Math.min(59, Math.max(0, Number(document.getElementById("timerSec").value) || 0));
-  timerRemaining = mins * 60 + secs;
-  renderTimer();
-}
-
-document.getElementById("timerMin").addEventListener("input", syncTimerInputs);
-document.getElementById("timerSec").addEventListener("input", syncTimerInputs);
-
-document.getElementById("timerStartBtn").onclick = () => {
-  if (timerInterval) return;
-  if (timerRemaining <= 0) syncTimerInputs();
-  if (timerRemaining <= 0) return;
-
-  timerInterval = setInterval(() => {
-    timerRemaining--;
-    renderTimer();
-    if (timerRemaining <= 0) {
-      clearInterval(timerInterval);
-      timerInterval = null;
-      playTimerBeep();
-    }
-  }, 1000);
-};
-
-document.getElementById("timerPauseBtn").onclick = () => {
-  clearInterval(timerInterval);
-  timerInterval = null;
-};
-
-document.getElementById("timerResetBtn").onclick = () => {
-  clearInterval(timerInterval);
-  timerInterval = null;
-  syncTimerInputs();
-};
-
-renderTimer();
-const menuBtn = document.getElementById("menuBtn");
-const menuDropdown = document.getElementById("menuDropdown");
-
-menuBtn.addEventListener("click", (e) => {
-  e.stopPropagation();
-  menuDropdown.classList.toggle("open");
-});
-
-document.addEventListener("click", () => {
-  menuDropdown.classList.remove("open");
-});
-// ===== Timer Presets =====
-const PRESET_KEY = "digitalClockTimerMin";
+let selectedTimerHour = 0;
+let selectedTimerMin = 1;
+let selectedTimerSec = 0;
 
 function playTimerBeep() {
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -144,15 +206,129 @@ function playTimerBeep() {
   }, 450);
 }
 
+function renderTimer() {
+  const hrs = String(Math.floor(timerRemaining / 3600)).padStart(2, "0");
+  const mins = String(Math.floor((timerRemaining % 3600) / 60)).padStart(2, "0");
+  const secs = String(timerRemaining % 60).padStart(2, "0");
+  const display = document.getElementById("timerDisplay");
+  if (display) display.textContent = `${hrs}:${mins}:${secs}`;
+}
+
+const timerHours = Array.from({ length: 24 }, (_, i) => i);
+const timerMins = Array.from({ length: 60 }, (_, i) => i);
+const timerSecs = Array.from({ length: 60 }, (_, i) => i);
+
+const timerHourWheelCtrl = createLoopWheel(
+  document.getElementById("timerHourWheel"),
+  timerHours,
+  (v) => String(v).padStart(2, "0"),
+  60,
+  0,
+  (val) => {
+    selectedTimerHour = val;
+    if (!timerInterval) {
+      timerRemaining = selectedTimerHour * 3600 + selectedTimerMin * 60 + selectedTimerSec;
+      renderTimer();
+    }
+  }
+);
+
+const timerMinWheelCtrl = createLoopWheel(
+  document.getElementById("timerMinWheel"),
+  timerMins,
+  (v) => String(v).padStart(2, "0"),
+  60,
+  1,
+  (val) => {
+    selectedTimerMin = val;
+    if (!timerInterval) {
+      timerRemaining = selectedTimerHour * 3600 + selectedTimerMin * 60 + selectedTimerSec;
+      renderTimer();
+    }
+  }
+);
+
+const timerSecWheelCtrl = createLoopWheel(
+  document.getElementById("timerSecWheel"),
+  timerSecs,
+  (v) => String(v).padStart(2, "0"),
+  60,
+  0,
+  (val) => {
+    selectedTimerSec = val;
+    if (!timerInterval) {
+      timerRemaining = selectedTimerHour * 3600 + selectedTimerMin * 60 + selectedTimerSec;
+      renderTimer();
+    }
+  }
+);
+
+function syncTimerFromWheels() {
+  timerRemaining = selectedTimerHour * 3600 + selectedTimerMin * 60 + selectedTimerSec;
+  renderTimer();
+}
+
+const timerToggleBtn = document.getElementById("timerToggleBtn");
+const timerResetBtn = document.getElementById("timerResetBtn");
+
+function updateTimerToggleIcon() {
+  if (!timerToggleBtn) return;
+  timerToggleBtn.textContent = timerInterval ? "❚❚" : "▶";
+  timerToggleBtn.setAttribute("aria-label", timerInterval ? "Pause timer" : "Start timer");
+}
+
+if (timerToggleBtn) {
+  timerToggleBtn.onclick = () => {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      updateTimerToggleIcon();
+      return;
+    }
+
+    if (timerRemaining <= 0) syncTimerFromWheels();
+    if (timerRemaining <= 0) return;
+
+    timerInterval = setInterval(() => {
+      timerRemaining--;
+      renderTimer();
+      if (timerRemaining <= 0) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        updateTimerToggleIcon();
+        playTimerBeep();
+      }
+    }, 1000);
+
+    updateTimerToggleIcon();
+  };
+}
+
+if (timerResetBtn) {
+  timerResetBtn.onclick = () => {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    syncTimerFromWheels();
+    updateTimerToggleIcon();
+  };
+}
+
+updateTimerToggleIcon();
+
 function applyPreset(minutes) {
   clearInterval(timerInterval);
   timerInterval = null;
 
-  document.getElementById("timerMin").value = minutes;
-  document.getElementById("timerSec").value = 0;
+  selectedTimerHour = Math.floor(minutes / 60);
+  selectedTimerMin = minutes % 60;
+  selectedTimerSec = 0;
+
+  timerHourWheelCtrl.setValue(selectedTimerHour, true);
+  timerMinWheelCtrl.setValue(selectedTimerMin, true);
+  timerSecWheelCtrl.setValue(0, true);
+
   timerRemaining = minutes * 60;
   renderTimer();
-
   localStorage.setItem(PRESET_KEY, String(minutes));
 }
 
@@ -165,6 +341,23 @@ document.querySelectorAll("[data-preset]").forEach((btn) => {
 const savedPreset = Number(localStorage.getItem(PRESET_KEY));
 if (savedPreset > 0) {
   applyPreset(savedPreset);
+} else {
+  renderTimer();
+}
+
+// ===== Menu Dropdown =====
+const menuBtn = document.getElementById("menuBtn");
+const menuDropdown = document.getElementById("menuDropdown");
+
+if (menuBtn && menuDropdown) {
+  menuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    menuDropdown.classList.toggle("open");
+  });
+
+  document.addEventListener("click", () => {
+    menuDropdown.classList.remove("open");
+  });
 }
 
 // ===== Stopwatch Laps =====
@@ -172,7 +365,7 @@ if (savedPreset > 0) {
   const lapBtn = document.getElementById("LapBtn");
   const lapList = document.getElementById("lapList");
   const stopwatchEl = document.getElementById("stopwatch");
-  const resetBtn = document.getElementById("resetBtn");
+  const resetLapBtn = document.getElementById("resetBtn");
   let lapCount = 0;
 
   if (!lapBtn || !lapList || !stopwatchEl) return;
@@ -194,8 +387,8 @@ if (savedPreset > 0) {
     lapList.prepend(li);
   });
 
-  if (resetBtn) {
-    resetBtn.addEventListener("click", () => {
+  if (resetLapBtn) {
+    resetLapBtn.addEventListener("click", () => {
       lapList.innerHTML = "";
       lapCount = 0;
     });
@@ -203,7 +396,7 @@ if (savedPreset > 0) {
 })();
 
 // ===== Alarm =====
- (() => {
+(() => {
   const ALARM_KEY = "digitalClockAlarms";
   const alarmList = document.getElementById("alarmList");
   const alarmEmptyState = document.getElementById("alarmEmptyState");
@@ -262,27 +455,6 @@ if (savedPreset > 0) {
     localStorage.setItem(ALARM_KEY, JSON.stringify(alarms));
   }
 
-  function buildWheel(el, values, formatFn, onSelect) {
-    el.innerHTML = "";
-    values.forEach((val) => {
-      const div = document.createElement("div");
-      div.className = "na-wheel-item";
-      div.textContent = formatFn(val);
-      div.addEventListener("click", () => {
-        const idx = values.indexOf(val);
-        el.scrollTo({ top: idx * ITEM_H, behavior: "smooth" });
-      });
-      el.appendChild(div);
-    });
-
-    el.addEventListener("scroll", () => {
-      const idx = Math.max(0, Math.min(values.length - 1, Math.round(el.scrollTop / ITEM_H)));
-      Array.from(el.children).forEach((child, i) => child.classList.toggle("selected", i === idx));
-      onSelect(values[idx]);
-      updateModalRingIn();
-    });
-  }
-
   function getSelected24Hour() {
     let h = selHour % 12;
     if (selAmPm === "PM") h += 12;
@@ -309,15 +481,10 @@ if (savedPreset > 0) {
     if (alarm.repeat !== "custom" || !Array.isArray(alarm.days) || alarm.days.length === 0) {
       return "Ring once";
     }
-
     const uniqueDays = WEEK_DAYS
       .filter((d) => alarm.days.includes(d.key))
       .map((d) => d.full);
-
-    if (uniqueDays.length === 7) {
-      return "Everyday";
-    }
-
+    if (uniqueDays.length === 7) return "Everyday";
     return uniqueDays.join(", ");
   }
 
@@ -344,19 +511,65 @@ if (savedPreset > 0) {
     naRingInText.textContent = `Alarm will ring in ${Math.floor(totalMins / 60)} h ${totalMins % 60} min.`;
   }
 
-  function setWheelValue(el, values, targetVal) {
-    const idx = Math.max(0, values.indexOf(targetVal));
-    el.scrollTop = idx * ITEM_H;
-    Array.from(el.children).forEach((child, i) => child.classList.toggle("selected", i === idx));
-  }
-
   const hours = Array.from({ length: 12 }, (_, i) => i + 1);
   const mins = Array.from({ length: 60 }, (_, i) => i);
   const ampms = ["AM", "PM"];
 
-  buildWheel(hourWheel, hours, (v) => `${v} h`, (v) => (selHour = v));
-  buildWheel(minWheel, mins, (v) => `${String(v).padStart(2, "0")} min`, (v) => (selMin = v));
-  buildWheel(ampmWheel, ampms, (v) => v, (v) => (selAmPm = v));
+  const hourWheelCtrl = createLoopWheel(
+    hourWheel,
+    hours,
+    (v) => `${v} h`,
+    ITEM_H,
+    selHour,
+    (v) => {
+      selHour = v;
+      updateModalRingIn();
+    }
+  );
+
+  const minWheelCtrl = createLoopWheel(
+    minWheel,
+    mins,
+    (v) => `${String(v).padStart(2, "0")} min`,
+    ITEM_H,
+    selMin,
+    (v) => {
+      selMin = v;
+      updateModalRingIn();
+    }
+  );
+
+  function buildStaticWheel(el, values, formatFn, onSelect) {
+    if (!el) return { setValue: () => {} };
+    el.innerHTML = "";
+    values.forEach((val) => {
+      const div = document.createElement("div");
+      div.className = "na-wheel-item";
+      div.textContent = formatFn(val);
+      div.addEventListener("click", () => {
+        const idx = values.indexOf(val);
+        el.scrollTo({ top: idx * ITEM_H, behavior: "smooth" });
+      });
+      el.appendChild(div);
+    });
+
+    el.addEventListener("scroll", () => {
+      const idx = Math.max(0, Math.min(values.length - 1, Math.round(el.scrollTop / ITEM_H)));
+      Array.from(el.children).forEach((child, i) => child.classList.toggle("selected", i === idx));
+      onSelect(values[idx]);
+      updateModalRingIn();
+    });
+
+    return {
+      setValue: (targetVal) => {
+        const idx = Math.max(0, values.indexOf(targetVal));
+        el.scrollTop = idx * ITEM_H;
+        Array.from(el.children).forEach((child, i) => child.classList.toggle("selected", i === idx));
+      },
+    };
+  }
+
+  const ampmWheelCtrl = buildStaticWheel(ampmWheel, ampms, (v) => v, (v) => (selAmPm = v));
 
   function updateNextAlarmText() {
     if (!alarmStatus) return;
@@ -400,9 +613,9 @@ if (savedPreset > 0) {
 
     alarmModal.classList.remove("hidden");
     requestAnimationFrame(() => {
-      setWheelValue(hourWheel, hours, selHour);
-      setWheelValue(minWheel, mins, selMin);
-      setWheelValue(ampmWheel, ampms, selAmPm);
+      hourWheelCtrl.setValue(selHour, false);
+      minWheelCtrl.setValue(selMin, false);
+      ampmWheelCtrl.setValue(selAmPm);
       updateModalRingIn();
     });
   }
@@ -428,9 +641,9 @@ if (savedPreset > 0) {
 
     alarmModal.classList.remove("hidden");
     requestAnimationFrame(() => {
-      setWheelValue(hourWheel, hours, selHour);
-      setWheelValue(minWheel, mins, selMin);
-      setWheelValue(ampmWheel, ampms, selAmPm);
+      hourWheelCtrl.setValue(selHour, false);
+      minWheelCtrl.setValue(selMin, false);
+      ampmWheelCtrl.setValue(selAmPm);
       updateModalRingIn();
     });
   }
