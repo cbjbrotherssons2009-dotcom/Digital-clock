@@ -151,20 +151,15 @@
   </button>
 </div>
 
-<div class="timer-preset-cards">
-  <button type="button" class="timer-preset-card" data-preset="10">
-    <span class="timer-preset-title">Focus</span>
-    <span class="timer-preset-time">10:00</span>
-  </button>
-  <button type="button" class="timer-preset-card" data-preset="25">
-    <span class="timer-preset-title">Pomodoro</span>
-    <span class="timer-preset-time">25:00</span>
-  </button>
-  <button type="button" class="timer-preset-card" data-preset="50">
-    <span class="timer-preset-title">Deep Work</span>
-    <span class="timer-preset-time">50:00</span>
-  </button>
-</div>
+<section class="timer-presets-section" aria-label="Timer presets">
+  <div class="timer-presets-header">
+    <span class="timer-presets-title">Presets</span>
+    <button type="button" id="addPresetBtn" class="timer-add-preset-btn">+ Add</button>
+  </div>
+  <div class="timer-presets-divider"></div>
+  <div id="timerPresetCards" class="timer-preset-cards"></div>
+</section>
+
 </div>
 
     <!-- ===== Bottom Navigation ===== -->

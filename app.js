@@ -315,28 +315,133 @@ if (timerResetBtn) {
 
 updateTimerToggleIcon();
 
+const CUSTOM_PRESETS_KEY = "digitalClockCustomPresets";
+const DEFAULT_PRESETS = [
+  { id: "focus", title: "Focus", minutes: 10 },
+  { id: "pomodoro", title: "Pomodoro", minutes: 25 },
+  { id: "deep", title: "Deep Work", minutes: 50 },
+];
+
+function loadTimerPresets() {
+  try {
+    const raw = localStorage.getItem(CUSTOM_PRESETS_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      return parsed
+        .map((item, i) => ({
+          id: String(item.id || i),
+          title: String(item.title || "Custom").slice(0, 32),
+          minutes: Math.max(1, Math.min(720, Number(item.minutes) || 10)),
+        }));
+    }
+  } catch (error) {
+    console.warn("Could not load saved timer presets; using defaults.", error);
+  }
+  return DEFAULT_PRESETS.map((p) => ({ ...p }));
+}
+
+let timerPresets = loadTimerPresets();
+
+function saveTimerPresets() {
+  localStorage.setItem(CUSTOM_PRESETS_KEY, JSON.stringify(timerPresets));
+}
+
+function formatPresetHMS(totalMinutes) {
+  const safe = Math.max(0, Math.floor(Number(totalMinutes) || 0));
+  const h = String(Math.floor(safe / 60)).padStart(2, "0");
+  const m = String(safe % 60).padStart(2, "0");
+  return `${h}:${m}:00`;
+}
+
 function applyPreset(minutes) {
   clearInterval(timerInterval);
   timerInterval = null;
+  if (typeof updateTimerToggleIcon === "function") updateTimerToggleIcon();
 
-  selectedTimerHour = Math.floor(minutes / 60);
-  selectedTimerMin = minutes % 60;
+  const safeMin = Math.max(0, Math.min(1439, Number(minutes) || 0));
+  selectedTimerHour = Math.floor(safeMin / 60);
+  selectedTimerMin = safeMin % 60;
   selectedTimerSec = 0;
 
   timerHourWheelCtrl.setValue(selectedTimerHour, true);
   timerMinWheelCtrl.setValue(selectedTimerMin, true);
   timerSecWheelCtrl.setValue(0, true);
 
-  timerRemaining = minutes * 60;
+  timerRemaining = safeMin * 60;
   renderTimer();
-  localStorage.setItem(PRESET_KEY, String(minutes));
+  localStorage.setItem(PRESET_KEY, String(safeMin));
 }
 
-document.querySelectorAll("[data-preset]").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    applyPreset(Number(btn.dataset.preset));
+function renderPresetCards() {
+  const list = document.getElementById("timerPresetCards");
+  if (!list) return;
+  list.innerHTML = "";
+
+  timerPresets.forEach((preset, index) => {
+    const card = document.createElement("div");
+    card.className = "timer-preset-card";
+
+    const mainBtn = document.createElement("button");
+    mainBtn.type = "button";
+    mainBtn.className = "timer-preset-main";
+
+    const titleEl = document.createElement("span");
+    titleEl.className = "timer-preset-title";
+    titleEl.textContent = preset.title;
+
+    const timeEl = document.createElement("span");
+    timeEl.className = "timer-preset-time";
+    timeEl.textContent = formatPresetHMS(preset.minutes);
+
+    mainBtn.append(titleEl, timeEl);
+    mainBtn.addEventListener("click", () => applyPreset(preset.minutes));
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "timer-preset-del";
+    delBtn.setAttribute("aria-label", `Delete ${preset.title}`);
+    delBtn.textContent = "×";
+    delBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      timerPresets.splice(index, 1);
+      if (timerPresets.length === 0) {
+        timerPresets = DEFAULT_PRESETS.map((p) => ({ ...p }));
+      }
+      saveTimerPresets();
+      renderPresetCards();
+    });
+
+    card.append(mainBtn, delBtn);
+    list.appendChild(card);
   });
-});
+}
+
+const addPresetBtn = document.getElementById("addPresetBtn");
+if (addPresetBtn) {
+  addPresetBtn.addEventListener("click", () => {
+    const rawTitle = prompt("Preset name (e.g. Revision):");
+    if (rawTitle === null) return;
+    const title = rawTitle.trim().slice(0, 32) || "Custom";
+
+    const rawMins = prompt("Minutes (1 to 720):");
+    if (rawMins === null) return;
+    const minutes = Number(rawMins);
+    if (!Number.isFinite(minutes) || minutes < 1 || minutes > 720) {
+      alert("Enter a number of minutes between 1 and 720.");
+      return;
+    }
+
+    timerPresets.push({
+      id: String(Date.now()),
+      title,
+      minutes: Math.round(minutes),
+    });
+    saveTimerPresets();
+    renderPresetCards();
+  });
+}
+
+renderPresetCards();
 
 const savedPreset = Number(localStorage.getItem(PRESET_KEY));
 if (savedPreset > 0) {
