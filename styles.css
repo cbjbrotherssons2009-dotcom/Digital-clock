@@ -13,7 +13,7 @@
   --pill-active-text: #111827;
   --shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
 }
-
+  
 
   /* 2. लाइट मोड के रंग (सिर्फ़ यही 10 लाइन बदलेंगी पूरा ऐप!) */
   body.light-mode {
@@ -209,7 +209,7 @@
 /* ===== Bottom Navigation ===== */
   .bottom-nav {
     position: fixed;
-    bottom: calc(50px + env(safe-area-inset-bottom));
+    bottom: calc(15px + env(safe-area-inset-bottom));
     width: min( 94vw, 420px);
     left: 50%;
     transform: translateX(-50%);
@@ -225,18 +225,39 @@
   .bottom-nav.modal-open {
     display: none;
   }
+
   .nav-btn {
-    min-width: 0;
-    text-align: center;
-    line-height: 1;
-    font-size: 1.25rem;
-    padding: 8px 18px;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--text);
-    cursor: pointer;
-  }
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  text-align: center;
+  line-height: 1;
+  font-size: 1.25rem;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.nav-btn svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.nav-label {
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
   .nav-btn.active {
     background: var(--pill-active-bg);
     color: var(--pill-active-text);
@@ -709,7 +730,7 @@
   }
 
   .bottom-nav {
-    bottom: calc(24px + env(safe-area-inset-bottom));
+    bottom: calc(10px + env(safe-area-inset-bottom));
     width: calc(100% - 20px);
     max-width: 420px;
     z-index: 900;
@@ -940,6 +961,23 @@
   background: #1e1e1e;
   color: var(--muted, #b8c0cc);
   font-size: 1.05rem;
+  line-height: 1;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.timer-preset-edit {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #1e1e1e;
+  color: var(--muted, #b8c0cc);
+  font-size: 0.9rem;
   line-height: 1;
   padding: 0;
   margin: 0;

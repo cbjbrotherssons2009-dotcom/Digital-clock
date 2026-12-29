@@ -334,9 +334,7 @@ function loadTimerPresets() {
           minutes: Math.max(1, Math.min(720, Number(item.minutes) || 10)),
         }));
     }
-  } catch (error) {
-    console.warn("Could not load saved timer presets; using defaults.", error);
-  }
+  } catch (_) {}
   return DEFAULT_PRESETS.map((p) => ({ ...p }));
 }
 
@@ -396,6 +394,32 @@ function renderPresetCards() {
     mainBtn.append(titleEl, timeEl);
     mainBtn.addEventListener("click", () => applyPreset(preset.minutes));
 
+    const editBtn = document.createElement("button");
+editBtn.type = "button";
+editBtn.className = "timer-preset-edit";
+editBtn.setAttribute("aria-label", `Edit ${preset.title}`);
+editBtn.textContent = "✎";
+editBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+
+  const rawTitle = prompt("Edit preset name:", preset.title);
+  if (rawTitle === null) return;
+  const newTitle = rawTitle.trim().slice(0, 32) || preset.title;
+
+  const rawMins = prompt("Edit minutes (1 to 720):", String(preset.minutes));
+  if (rawMins === null) return;
+  const newMins = Number(rawMins);
+  if (!Number.isFinite(newMins) || newMins < 1 || newMins > 720) return;
+
+  timerPresets[index] = {
+    ...preset,
+    title: newTitle,
+    minutes: Math.round(newMins),
+  };
+  saveTimerPresets();
+  renderPresetCards();
+});
+
     const delBtn = document.createElement("button");
     delBtn.type = "button";
     delBtn.className = "timer-preset-del";
@@ -411,7 +435,7 @@ function renderPresetCards() {
       renderPresetCards();
     });
 
-    card.append(mainBtn, delBtn);
+    card.append(mainBtn, editBtn, delBtn);
     list.appendChild(card);
   });
 }
@@ -426,10 +450,7 @@ if (addPresetBtn) {
     const rawMins = prompt("Minutes (1 to 720):");
     if (rawMins === null) return;
     const minutes = Number(rawMins);
-    if (!Number.isFinite(minutes) || minutes < 1 || minutes > 720) {
-      alert("Enter a number of minutes between 1 and 720.");
-      return;
-    }
+    if (!Number.isFinite(minutes) || minutes < 1 || minutes > 720) return;
 
     timerPresets.push({
       id: String(Date.now()),
