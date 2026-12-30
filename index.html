@@ -10,113 +10,115 @@
   <script src="./app.js" defer></script>
 </head>
 <body>
-<!-- home/digital clock tab -->
+  <!-- home/digital clock tab -->
   <div id="clockTab" class="tab-content active">
-  <header class="app-header">
-    <h2 class="app-title">CLOCK</h2>
-    <div class="menu-wrap">
-      <button id="menuBtn" type="button" aria-label="Menu">⋮</button>
-      <div id="menuDropdown" class="menu-dropdown">
-        <button id="themeBtn" type="button">Light mode</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="clock-body">
-    <div class="dial-placeholder" aria-hidden="true"></div>
-    <div class="digital-readout">
-      <h1 id="clock"></h1>
-      <p id="date"></p>
-    </div>
-  </main>
-</div>
- <!-- Alarm screen -->
-<div id="alarmTab" class="tab-content alarm-screen">
-  <div class="alarm-header">
-    <h2>Alarm</h2>
-    <p id="alarmStatus" class="hidden">No active alarm</p>
-  </div>
-
-  <!-- Empty state (0 alarms) -->
-  <div id="alarmEmptyState" class="alarm-empty">
-    <svg class="alarm-empty-icon" viewBox="0 0 64 64" width="76" height="76" aria-hidden="true">
-      <path d="M16 12L7 20M48 12l9 8" stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none" />
-      <circle cx="32" cy="36" r="21" fill="currentColor" />
-      <path d="M32 24v12l8 6" stroke="#050505" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-    </svg>
-    <p class="alarm-empty-text">No alarms</p>
-  </div>
-
-  <!-- Alarm list (internal scroll) -->
-  <ul id="alarmList" class="alarm-list hidden"></ul>
-
-  <!-- Inside-tab + button -->
-  <button id="openAlarmModalBtn" class="alarm-fab" type="button" aria-label="Add alarm">+</button>
-
-  <!-- New Alarm Full Screen Modal -->
-  <div id="alarmModal" class="alarm-modal hidden">
-    <div class="new-alarm-sheet">
-      <div class="na-header">
-        <button id="cancelAlarmBtn" class="na-icon-btn" type="button" aria-label="Cancel">×</button>
-        <h3 id="alarmModalTitle">New alarm</h3>
-        <button id="addAlarmBtn" class="na-icon-btn" type="button" aria-label="Save">✓</button>
-      </div>
-
-      <p id="naRingInText" class="na-ring-in">Alarm will ring in 1 day.</p>
-
-      <div class="na-picker-wrap">
-        <div class="na-picker-highlight"></div>
-        <div id="naHourWheel" class="na-wheel"></div>
-        <div id="naMinWheel" class="na-wheel"></div>
-        <div id="naAmPmWheel" class="na-wheel"></div>
-      </div>
-
-      <div class="na-repeat-row">
-        <button id="naRingOnceBtn" class="na-pill active" type="button">Ring once</button>
-        <button id="naCustomBtn" class="na-pill" type="button">Custom</button>
-      </div>
-
-      <div id="naDaysRow" class="na-days-row hidden">
-        <button type="button" class="na-day" data-day="Sun">S</button>
-        <button type="button" class="na-day" data-day="Mon">M</button>
-        <button type="button" class="na-day" data-day="Tue">T</button>
-        <button type="button" class="na-day" data-day="Wed">W</button>
-        <button type="button" class="na-day" data-day="Thu">T</button>
-        <button type="button" class="na-day" data-day="Fri">F</button>
-        <button type="button" class="na-day" data-day="Sat">S</button>
-      </div>
-
-      <input id="alarmLabelInput" class="na-name-input" type="text" placeholder="Alarm name" />
-
-      <div class="na-options">
-        <label class="na-option-row na-ringtone-row">
-          <div>
-            <div class="na-opt-title">Ringtone</div>
-            <div id="naRingtoneName" class="na-opt-sub">Default Beep</div>
-          </div>
-          <span class="na-chevron">&gt;</span>
-          <input id="naRingtoneInput" type="file" accept="audio/*" hidden />
-        </label>
-
-        <div class="na-option-row">
-          <span class="na-opt-title">Vibrate</span>
-          <input id="naVibrateToggle" type="checkbox" class="alarm-toggle" checked />
-        </div>
-
-        <div class="na-option-row">
-          <span class="na-opt-title">Snooze</span>
-          <input id="naSnoozeToggle" type="checkbox" class="alarm-toggle" checked />
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-        <!-- stopwatch screen -->
-   <div id="stopwatchTab" class="tab-content">
-
     <header class="app-header">
-    <h2 class="app-title">StopWatch</h2>
+      <h2 class="app-title">CLOCK</h2>
+      <div class="menu-wrap">
+        <button id="menuBtn" type="button" aria-label="Menu">⋮</button>
+        <div id="menuDropdown" class="menu-dropdown">
+          <button id="themeBtn" type="button">Light mode</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="clock-body">
+      <div class="dial-placeholder" aria-hidden="true"></div>
+      <div class="digital-readout">
+        <h1 id="clock"></h1>
+        <p id="date"></p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Alarm screen -->
+  <div id="alarmTab" class="tab-content alarm-screen">
+    <div class="alarm-header">
+      <h2>Alarm</h2>
+      <p id="alarmStatus" class="hidden">No active alarm</p>
+    </div>
+
+    <!-- Empty state (0 alarms) -->
+    <div id="alarmEmptyState" class="alarm-empty">
+      <svg class="alarm-empty-icon" viewBox="0 0 64 64" width="76" height="76" aria-hidden="true">
+        <path d="M16 12L7 20M48 12l9 8" stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none" />
+        <circle cx="32" cy="36" r="21" fill="currentColor" />
+        <path d="M32 24v12l8 6" stroke="#050505" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      </svg>
+      <p class="alarm-empty-text">No alarms</p>
+    </div>
+
+    <!-- Alarm list (internal scroll) -->
+    <ul id="alarmList" class="alarm-list hidden"></ul>
+
+    <!-- Inside-tab + button -->
+    <button id="openAlarmModalBtn" class="alarm-fab" type="button" aria-label="Add alarm">+</button>
+
+    <!-- New Alarm Full Screen Modal -->
+    <div id="alarmModal" class="alarm-modal hidden">
+      <div class="new-alarm-sheet">
+        <div class="na-header">
+          <h3 id="alarmModalTitle">New alarm</h3>
+        </div>
+
+        <p id="naRingInText" class="na-ring-in">Alarm will ring in 1 day.</p>
+
+        <div class="na-picker-wrap">
+          <div class="na-picker-highlight"></div>
+          <div id="naHourWheel" class="na-wheel"></div>
+          <div id="naMinWheel" class="na-wheel"></div>
+          <div id="naAmPmWheel" class="na-wheel"></div>
+        </div>
+
+        <div class="na-repeat-row">
+          <button id="naRingOnceBtn" class="na-pill active" type="button">Ring once</button>
+          <button id="naCustomBtn" class="na-pill" type="button">Custom</button>
+        </div>
+
+        <div id="naDaysRow" class="na-days-row hidden">
+          <button type="button" class="na-day" data-day="Sun">S</button>
+          <button type="button" class="na-day" data-day="Mon">M</button>
+          <button type="button" class="na-day" data-day="Tue">T</button>
+          <button type="button" class="na-day" data-day="Wed">W</button>
+          <button type="button" class="na-day" data-day="Thu">T</button>
+          <button type="button" class="na-day" data-day="Fri">F</button>
+          <button type="button" class="na-day" data-day="Sat">S</button>
+        </div>
+
+        <input id="alarmLabelInput" class="na-name-input" type="text" placeholder="Alarm name" />
+
+        <div class="na-options">
+          <label class="na-option-row na-ringtone-row">
+            <div>
+              <div class="na-opt-title">Ringtone</div>
+              <div id="naRingtoneName" class="na-opt-sub">Default Beep</div>
+            </div>
+            <input id="naRingtoneInput" type="file" accept="audio/mpeg,.mp3,audio/wav,audio/*" hidden />
+          </label>
+
+          <div class="na-option-row">
+            <span class="na-opt-title">Vibrate</span>
+            <input id="naVibrateToggle" type="checkbox" class="alarm-toggle" checked />
+          </div>
+
+          <div class="na-option-row">
+            <span class="na-opt-title">Snooze</span>
+            <input id="naSnoozeToggle" type="checkbox" class="alarm-toggle" checked />
+          </div>
+        </div>
+
+        <div class="preset-modal-actions">
+          <button id="cancelAlarmBtn" class="preset-btn" type="button">Cancel</button>
+          <button id="addAlarmBtn" class="preset-btn primary" type="button">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- stopwatch screen -->
+  <div id="stopwatchTab" class="tab-content">
+    <header class="app-header">
+      <h2 class="app-title">StopWatch</h2>
     </header>
 
     <div id="stopwatch">00:00:00</div>
@@ -125,69 +127,91 @@
     <button id="resetBtn" type="button">Reset</button>
     <button id="LapBtn" type="button">Lap</button>
     <ul id="lapList" class="lap-list"></ul>
-   </div>
-            <!-- Timer screen -->
-   <div id="timerTab" class="tab-content">
+  </div>
 
+  <!-- Timer screen -->
+  <div id="timerTab" class="tab-content">
     <header class="app-header">
-    <h2 class="app-title">timer</h2>
+      <h2 class="app-title">timer</h2>
     </header>
 
- <div class="timer-picker">
-  <div id="timerHourWheel" class="timer-wheel" role="listbox" aria-label="Hours"></div>
-  <span class="timer-colon">:</span>
-  <div id="timerMinWheel" class="timer-wheel" role="listbox" aria-label="Minutes"></div>
-  <span class="timer-colon">:</span>
-  <div id="timerSecWheel" class="timer-wheel" role="listbox" aria-label="Seconds"></div>
-</div>
+    <div class="timer-picker">
+      <div id="timerHourWheel" class="timer-wheel" role="listbox" aria-label="Hours"></div>
+      <span class="timer-colon">:</span>
+      <div id="timerMinWheel" class="timer-wheel" role="listbox" aria-label="Minutes"></div>
+      <span class="timer-colon">:</span>
+      <div id="timerSecWheel" class="timer-wheel" role="listbox" aria-label="Seconds"></div>
+    </div>
 
-  <div id="timerDisplay">00:00:00</div>
- <div class="timer-actions">
-  <button id="timerToggleBtn" class="timer-fab timer-fab-primary" type="button" aria-label="Start or Pause timer">
-    ▶
-  </button>
-  <button id="timerResetBtn" class="timer-fab timer-fab-secondary" type="button" aria-label="Reset timer">
-    ↻
-  </button>
-</div>
+    <div id="timerDisplay">00:00:00</div>
+    <div class="timer-actions">
+      <button id="timerToggleBtn" class="timer-fab timer-fab-primary" type="button" aria-label="Start or Pause timer">▶</button>
+      <button id="timerResetBtn" class="timer-fab timer-fab-secondary" type="button" aria-label="Reset timer">↻</button>
+    </div>
 
-<section class="timer-presets-section" aria-label="Timer presets">
-  <div class="timer-presets-header">
-    <span class="timer-presets-title">Presets</span>
-    <button type="button" id="addPresetBtn" class="timer-add-preset-btn">+ Add</button>
+    <section class="timer-presets-section" aria-label="Timer presets">
+      <div class="timer-presets-header">
+        <span class="timer-presets-title">Presets</span>
+        <button type="button" id="addPresetBtn" class="timer-add-preset-btn">+ Add</button>
+      </div>
+      <div class="timer-presets-divider"></div>
+      <div id="timerPresetCards" class="timer-preset-cards"></div>
+    </section>
   </div>
-  <div class="timer-presets-divider"></div>
-  <div id="timerPresetCards" class="timer-preset-cards"></div>
-</section>
 
-</div>
+  <!-- the preset modal (hidden by default) -->
+  <div id="presetModal" class="preset-modal" aria-hidden="true">
+    <div class="preset-modal-card" role="dialog" aria-modal="true" aria-labelledby="presetModalTitle">
+      <h3 id="presetModalTitle" class="preset-modal-title">Edit preset</h3>
 
-    <!-- ===== Bottom Navigation ===== -->
-   <nav class="bottom-nav">
-  <button type="button" class="nav-btn active" data-tab="clockTab">
-    <!-- तुम्हारा मौजूदा Clock SVG यहाँ -->
-     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-    <span class="nav-label">Clock</span>
-  </button>
+      <div class="preset-wheel-grid">
+        <div class="preset-wheel-col">
+          <div id="presetHoursWheel" class="preset-wheel"></div>
+          <span>hr</span>
+        </div>
+        <div class="preset-wheel-col">
+          <div id="presetMinsWheel" class="preset-wheel"></div>
+          <span>min</span>
+        </div>
+        <div class="preset-wheel-col">
+          <div id="presetSecsWheel" class="preset-wheel"></div>
+          <span>sec</span>
+        </div>
+      </div>
 
-  <button type="button" class="nav-btn" data-tab="alarmTab">
-    <!-- तुम्हारा मौजूदा Alarm SVG यहाँ -->
-     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M5 3L2 6M22 6l-3-3"/></svg>
-    <span class="nav-label">Alarm</span>
-  </button>
+      <label class="preset-name-wrap">
+        <span>Preset name</span>
+        <input type="text" id="presetNameInput" maxlength="32" placeholder="e.g. Revision" />
+      </label>
 
-  <button type="button" class="nav-btn" data-tab="stopwatchTab">
-    <!-- तुम्हारा मौजूदा Stopwatch SVG यहाँ -->
-     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
-    <span class="nav-label">Stopwatch</span>
-  </button>
+      <div class="preset-modal-actions">
+        <button type="button" id="presetCancelBtn" class="preset-btn">Cancel</button>
+        <button type="button" id="presetSaveBtn" class="preset-btn primary">OK</button>
+      </div>
+    </div>
+  </div>
 
-  <button type="button" class="nav-btn" data-tab="timerTab">
-    <!-- तुम्हारा मौजूदा Timer SVG यहाँ -->
-     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12M6 22h12M8 2v4a4 4 0 0 0 4 4 4 4 0 0 0 4-4V2M8 22v-4a4 4 0 0 1 4-4 4 4 0 0 1 4 4v4"/></svg>
-    <span class="nav-label">Timer</span>
-  </button>
-</nav>
-</div>
+  <!-- ===== Bottom Navigation ===== -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-tab="clockTab">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span class="nav-label">Clock</span>
+    </button>
+
+    <button type="button" class="nav-btn" data-tab="alarmTab">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M5 3L2 6M22 6l-3-3"/></svg>
+      <span class="nav-label">Alarm</span>
+    </button>
+
+    <button type="button" class="nav-btn" data-tab="stopwatchTab">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
+      <span class="nav-label">Stopwatch</span>
+    </button>
+
+    <button type="button" class="nav-btn" data-tab="timerTab">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12M6 22h12M8 2v4a4 4 0 0 0 4 4 4 4 0 0 0 4-4V2M8 22v-4a4 4 0 0 1 4-4 4 4 0 0 1 4 4v4"/></svg>
+      <span class="nav-label">Timer</span>
+    </button>
+  </nav>
 </body>
 </html>

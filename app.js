@@ -401,24 +401,9 @@ editBtn.setAttribute("aria-label", `Edit ${preset.title}`);
 editBtn.textContent = "✎";
 editBtn.addEventListener("click", (e) => {
   e.stopPropagation();
-
-  const rawTitle = prompt("Edit preset name:", preset.title);
-  if (rawTitle === null) return;
-  const newTitle = rawTitle.trim().slice(0, 32) || preset.title;
-
-  const rawMins = prompt("Edit minutes (1 to 720):", String(preset.minutes));
-  if (rawMins === null) return;
-  const newMins = Number(rawMins);
-  if (!Number.isFinite(newMins) || newMins < 1 || newMins > 720) return;
-
-  timerPresets[index] = {
-    ...preset,
-    title: newTitle,
-    minutes: Math.round(newMins),
-  };
-  saveTimerPresets();
-  renderPresetCards();
+  openPresetModal(index);
 });
+
 
     const delBtn = document.createElement("button");
     delBtn.type = "button";
@@ -443,22 +428,7 @@ editBtn.addEventListener("click", (e) => {
 const addPresetBtn = document.getElementById("addPresetBtn");
 if (addPresetBtn) {
   addPresetBtn.addEventListener("click", () => {
-    const rawTitle = prompt("Preset name (e.g. Revision):");
-    if (rawTitle === null) return;
-    const title = rawTitle.trim().slice(0, 32) || "Custom";
-
-    const rawMins = prompt("Minutes (1 to 720):");
-    if (rawMins === null) return;
-    const minutes = Number(rawMins);
-    if (!Number.isFinite(minutes) || minutes < 1 || minutes > 720) return;
-
-    timerPresets.push({
-      id: String(Date.now()),
-      title,
-      minutes: Math.round(minutes),
-    });
-    saveTimerPresets();
-    renderPresetCards();
+    openPresetModal(null)
   });
 }
 
@@ -470,6 +440,96 @@ if (savedPreset > 0) {
 } else {
   renderTimer();
 }
+
+const presetModal = document.getElementById("presetModal");
+const presetModalTitle = document.getElementById("presetModalTitle");
+const presetNameInput = document.getElementById("presetNameInput");
+const presetHoursWheel = document.getElementById("presetHoursWheel");
+const presetMinsWheel = document.getElementById("presetMinsWheel");
+const presetSecsWheel = document.getElementById("presetSecsWheel");
+const presetCancelBtn = document.getElementById("presetCancelBtn");
+const presetSaveBtn = document.getElementById("presetSaveBtn");
+
+let editingPresetIndex = null;
+const PRESET_WHEEL_H = 44;
+
+function buildPresetWheel(el, max, selected) {
+  if (!el) return;
+  el.innerHTML = "";
+  const topPad = document.createElement("div");
+  topPad.style.height = `${PRESET_WHEEL_H}px`;
+  el.appendChild(topPad);
+
+  for (let i = 0; i <= max; i++) {
+    const item = document.createElement("div");
+    item.className = "preset-wheel-item";
+    item.textContent = String(i).padStart(2, "0");
+    el.appendChild(item);
+  }
+
+  const botPad = document.createElement("div");
+  botPad.style.height = `${PRESET_WHEEL_H}px`;
+  el.appendChild(botPad);
+
+  el.scrollTop = Math.max(0, selected) * PRESET_WHEEL_H;
+}
+
+function readPresetWheel(el, max) {
+  if (!el) return 0;
+  const idx = Math.round(el.scrollTop / PRESET_WHEEL_H);
+  return Math.min(max, Math.max(0, idx));
+}
+
+function openPresetModal(index = null) {
+  editingPresetIndex = index;
+  const isEdit = index !== null && timerPresets[index];
+  const preset = isEdit ? timerPresets[index] : { title: "", minutes: 10 };
+  const totalSec = Math.max(0, Math.round((Number(preset.minutes) || 0) * 60));
+
+  presetModalTitle.textContent = isEdit ? "Edit preset" : "New preset";
+  presetNameInput.value = isEdit ? preset.title : "";
+
+  buildPresetWheel(presetHoursWheel, 23, Math.floor(totalSec / 3600));
+  buildPresetWheel(presetMinsWheel, 59, Math.floor((totalSec % 3600) / 60));
+  buildPresetWheel(presetSecsWheel, 59, totalSec % 60);
+
+  presetModal.classList.add("open");
+  presetModal.setAttribute("aria-hidden", "false");
+}
+
+function closePresetModal() {
+  presetModal.classList.remove("open");
+  presetModal.setAttribute("aria-hidden", "true");
+  editingPresetIndex = null;
+}
+
+presetCancelBtn?.addEventListener("click", closePresetModal);
+
+presetSaveBtn?.addEventListener("click", () => {
+  const h = readPresetWheel(presetHoursWheel, 23);
+  const m = readPresetWheel(presetMinsWheel, 59);
+  const s = readPresetWheel(presetSecsWheel, 59);
+  const totalMinutes = h * 60 + m + s / 60;
+  if (totalMinutes <= 0) return;
+
+  const title = (presetNameInput.value || "").trim().slice(0, 32) || "Custom";
+  const roundedMins = Math.round(totalMinutes * 100) / 100;
+
+  if (editingPresetIndex !== null && timerPresets[editingPresetIndex]) {
+    timerPresets[editingPresetIndex] = {
+      ...timerPresets[editingPresetIndex],
+      title,
+      minutes: roundedMins,
+    };
+  } else {
+    timerPresets.push({ title, minutes: roundedMins });
+  }
+
+  saveTimerPresets();
+  renderPresetCards();
+  closePresetModal();
+});
+
 
 // ===== Menu Dropdown =====
 const menuBtn = document.getElementById("menuBtn");
