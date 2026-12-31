@@ -15,21 +15,6 @@
 }
   
 
-  /* 2. लाइट मोड के रंग (सिर्फ़ यही 10 लाइन बदलेंगी पूरा ऐप!) */
-  body.light-mode {
-    --bg: #f5f5f7;
-    --card: #181616;
-    --border: #e5e7eb;
-    --text: #111827;
-    --muted: #6b7280;
-    --accent: #111827;
-    --btn-bg: #f3f4f6;
-    --btn-hover: #e5e7eb;
-    --pill-active-bg: #111827;
-    --pill-active-text: #ffffff;
-    --shadow: 0 10px 30px rgba(17, 24, 39, 0.06);
-  }
-
   * { box-sizing: border-box; }
 
   html,
@@ -56,6 +41,7 @@
   .tab-content {
     display: none;
     text-align: center;
+    touch-action: pan-y;
   }
 
   .tab-content.active {
@@ -133,7 +119,7 @@
   }
 
   /* सारे बटन और इनपुट एक ही स्टाइल से */
-  #stopwatchTab button, #timerTab button {
+  /* #stopwatchTab button,*/ #timerTab button {
     margin: 4px;
     padding: 8px 14px;
     border-radius: 10px;
@@ -142,7 +128,7 @@
     color: var(--text);
     cursor: pointer;
   }
-  #stopwatchTab button:hover, #timerTab button:hover { background: var(--btn-hover); }
+  /* #stopwatchTab button:hover,*/ #timerTab button:hover { background: var(--btn-hover); }
 
   #timerTab input {
     width: 68px;
@@ -198,9 +184,9 @@
 }
 
 .timer-colon {
-  font-size: 3rem;
+  font-size: 2.4rem;
   color: var(--muted);
-  font-weight: 200;
+  font-weight: 500;
   opacity: 5;
   user-select: none;
   padding-bottom: 4px;
@@ -305,7 +291,7 @@
   .menu-dropdown button:hover { background: var(--btn-hover); }
 
 /* ===== Stopwatch Laps ===== */
-.lap-list {
+/* .lap-list {
   list-style: none;
   padding: 0;
   margin: 12px auto 0;
@@ -322,7 +308,7 @@
   margin-bottom: 6px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.08);
-}
+} */
 /* ===== Alarm Screen ===== */
   #alarmTab {
   display: none;
@@ -787,11 +773,16 @@
 
 /* ===== Small Phone Layout (320px to 430px+) ===== */
 @media (min-width: 320px) and (max-width: 430px) {
-  #clock,
-  #stopwatch{
-     font-size: clamp(38px, 11vw, 44px);
+  #clock{
+    font-size: clamp(38px, 11vw, 44px);
     margin: 250px 0 12px;
   }
+
+  /* #stopwatch{
+     font-size: clamp(28px, 11vw, 40px);
+    margin: 0 auto;
+    line-height: 1.1;
+  } */
 
   #timerDisplay {
     font-size: clamp(38px, 11vw, 44px);
@@ -854,75 +845,80 @@
   transform: scale(0.94);
 }
 
-/* ===== Fresh Timer Presets (#111111 blended + scroll) ===== */
+/* ===== Clean Blended Timer Presets ===== */
 #timerTab.tab-content.active {
   display: flex;
   flex-direction: column;
+  justify-content: flex-start !important;
+  align-items: stretch;
+  gap: 8px;
   overflow: hidden;
-  padding-bottom: 84px; /* bottom nav ke upar safe gap */
+  padding-top: 10px;
+  padding-bottom: 84px;
 }
 
-.timer-presets-section {
-  width: 100%;
-  max-width: 340px;
-  margin: 0 auto;
+#timerTab .timer-presets-section {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
   display: flex;
   flex-direction: column;
-  flex: 1;
-  min-height: 0;
-  background: #111111;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 22px;
-  padding: 12px 12px 10px;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 4px 0 0 !important;
   box-sizing: border-box;
 }
 
-.timer-presets-header {
+#timerTab .timer-presets-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-shrink: 0;
-  padding: 2px 4px 8px;
+  padding: 0 2px 8px;
 }
 
-.timer-presets-title {
-  font-size: 0.95rem;
+#timerTab .timer-presets-title {
+  font-size: 0.85rem;
   font-weight: 600;
-  color: var(--text, #f3f4f6);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted, #9ca3af);
 }
 
-.timer-add-preset-btn {
-  padding: 5px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: #181818;
-  color: var(--text, #f3f4f6);
-  font-size: 0.82rem;
+#timerTab .timer-add-preset-btn {
+  margin: 0 !important;
+  padding: 5px 12px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: var(--text, #f3f4f6) !important;
+  font-size: 0.8rem !important;
   font-weight: 500;
   cursor: pointer;
 }
 
-.timer-add-preset-btn:active {
+#timerTab .timer-add-preset-btn:active {
   transform: scale(0.96);
 }
 
-/* Timer / Stopwatch jaisi clean divider line */
-.timer-presets-divider {
+#timerTab .timer-presets-divider {
   width: 100%;
   height: 1px;
   flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--border, rgba(255, 255, 255, 0.09));
   margin-bottom: 10px;
 }
 
-/* Sirf yahi box scroll hoga */
-.timer-preset-cards {
+#timerTab .timer-preset-cards {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
-  max-height: clamp(160px, 30vh, 260px);
+  max-height: none !important;
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
@@ -931,109 +927,96 @@
   padding-right: 2px;
 }
 
-.timer-preset-cards::-webkit-scrollbar {
+#timerTab .timer-preset-cards::-webkit-scrollbar {
   width: 4px;
 }
 
-.timer-preset-cards::-webkit-scrollbar-thumb {
+#timerTab .timer-preset-cards::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.18);
   border-radius: 999px;
 }
 
-.timer-preset-card {
+#timerTab .timer-preset-card {
   width: 100%;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  background: #161616;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.04);
   color: var(--text, #f3f4f6);
   box-sizing: border-box;
+  transition: background 0.15s ease;
 }
 
-.timer-preset-main {
+#timerTab .timer-preset-card:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+#timerTab button.timer-preset-main {
   flex: 1;
   min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  background: transparent;
-  border: none;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
   color: inherit;
-  padding: 0;
+  padding: 0 !important;
+  margin: 0 !important;
   cursor: pointer;
   text-align: left;
 }
 
-.timer-preset-title {
-  font-size: 0.95rem;
+#timerTab .timer-preset-title {
+  font-size: 0.94rem;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.timer-preset-time {
-  font-size: 0.9rem;
-  color: var(--muted, #b8c0cc);
+#timerTab .timer-preset-time {
+  font-size: 0.88rem;
+  color: var(--muted, #9ca3af);
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
 
-.timer-preset-del {
-  width: 32px;
-  height: 32px;
+#timerTab button.timer-preset-edit,
+#timerTab button.timer-preset-del {
+  width: 30px !important;
+  height: 30px !important;
   flex-shrink: 0;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: #1e1e1e;
-  color: var(--muted, #b8c0cc);
-  font-size: 1.05rem;
+  border-radius: 9px !important;
+  border: none !important;
+  background: transparent !important;
+  color: var(--muted, #9ca3af) !important;
+  font-size: 0.95rem;
   line-height: 1;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: grid;
+  place-items: center;
   cursor: pointer;
 }
 
-.timer-preset-edit {
-  width: 30px;
-  height: 30px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: #1e1e1e;
-  color: var(--muted, #b8c0cc);
-  font-size: 0.9rem;
-  line-height: 1;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
+#timerTab button.timer-preset-edit:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: var(--text, #f3f4f6) !important;
 }
 
-
-/* Tab ke andar sab kuch top se start ho */
-#timerTab.tab-content.active {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start !important;
-  align-items: stretch;
-  gap: 6px;
-  overflow: hidden;
-  padding-top: 8px;
-  padding-bottom: 84px;
+#timerTab button.timer-preset-del:hover {
+  background: rgba(248, 113, 113, 0.14) !important;
+  color: #f87171 !important;
 }
 
-/* Picker aur display ke beech ka extra gap hatao */
+/* Picker & actions spacing */
 #timerTab.tab-content.active .timer-picker {
   margin: 0 auto 2px !important;
 }
@@ -1047,15 +1030,8 @@
   margin: 4px auto 6px !important;
 }
 
-/* Presets ko upar khinch kar bachi hui jagah do */
-#timerTab.tab-content.active .timer-presets-section {
-  margin-top: 0 !important;
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
-}
-
-  /* <!-- the preset modal (hidden by default)  --> */
-  .preset-modal {
+/* ===== Preset Modal (unchanged clean look) ===== */
+.preset-modal {
   position: fixed;
   inset: 0;
   z-index: 1200;
@@ -1238,3 +1214,487 @@
 #alarmModal .preset-modal-actions {
   margin-top: 4px;
 } */
+
+
+
+/* ===== Stopwatch Ring, Flag Buttons & Cards ===== */
+/* ===== Complete Clean Stopwatch CSS ===== */
+#stopwatchTab.tab-content.active {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 92px;
+}
+
+/* Jab koi lap nahi ho: Record line chhupi rahe aur ring center ke kareeb aaye */
+#stopwatchTab:not(.has-laps) .sw-laps-section {
+  display: none;
+}
+
+#stopwatchTab:not(.has-laps) .sw-ring-wrap {
+  flex: 1 1 auto;
+  align-items: center;
+  margin: 0 0 92px;
+}
+
+/* Jab lap aa jaye: purana layout wapas */
+#stopwatchTab.has-laps .sw-laps-section {
+  display: flex;
+}
+
+#stopwatchTab.has-laps .sw-ring-wrap {
+  flex: 0 0 auto;
+  margin: 35px 0 24px;
+}
+
+.sw-ring-wrap {
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+  margin: 14px 0 12px;
+}
+
+.sw-ring {
+  --sw-progress: 100%;
+  --sw-color: #38bdf8;      /* abhi ka color */
+  --sw-next-color: #22c55e; /* peeche se aane wala naya color */
+  width: 184px;
+  height: 184px;
+  border-radius: 50%;
+  padding: 9px;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(
+    var(--sw-color) var(--sw-progress),
+    var(--sw-next-color) var(--sw-progress)
+  );
+  transition: background 0.12s linear;
+}
+
+.sw-ring-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+#stopwatchTab #stopwatch {
+  margin: 0;
+  font-size: clamp(24px, 7.5vw, 34px);
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+#stopwatchTab #stopwatch .sw-ms {
+  font-size: 0.88em;
+  color: var(--accent);
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+.sw-sub-label {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+/* Records / Laps Section */
+.sw-laps-section {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-bottom: 0;
+}
+
+.sw-laps-header {
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.sw-card-list {
+  list-style: none;
+  padding: 0 2px 116px 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, rgba(0, 0, 0, 0.25) 74%, transparent 92%) !important;
+  mask-image: linear-gradient(to bottom, #000 45%, rgba(0, 0, 0, 0.25) 74%, transparent 92%) !important;
+
+}
+
+.sw-card-list li {
+  flex: 0 0 auto;
+  height: 44px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: #161616;
+  border: 1px solid var(--border);
+  box-sizing: border-box;
+}
+
+/* Floating Bottom Controls: Play/Pause + Reset (left) | Flag (right) */
+#stopwatchTab .sw-actions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 84px;
+  z-index: 950;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  max-width: 320px;
+  width: calc(100% - 32px);
+  gap: 44px;
+  padding: 10px 6px 6px;
+  margin: 0 auto;
+  background: linear-gradient(
+    to top,
+    var(--card) 75%,
+    rgba(17, 17, 17, 0)
+  );
+  flex-shrink: 0;
+}
+
+#stopwatchTab .sw-left-controls,
+#stopwatchTab .sw-right-controls {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+#stopwatchTab .sw-ctrl-btn,
+#stopwatchTab .sw-flag-btn {
+  margin: 0;
+  width: 54px;
+  height: 50px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #1b1d22;
+  color: var(--text);
+  font-size: 1.2rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+#stopwatchTab .sw-ctrl-primary {
+  background: var(--btn-bg);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+#stopwatchTab .sw-flag-floating {
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+}
+
+#stopwatchTab .sw-ctrl-btn:active,
+#stopwatchTab .sw-flag-btn:active {
+  transform: scale(0.95);
+}
+
+#stopwatchTab #resetBtn.sw-ctrl-btn {
+  width: 44px !important;
+  height: 42px !important;
+  border-radius: 14px !important;
+  font-size: 1rem !important;
+  padding: 0 !important;
+}
+
+
+
+.timer-colon {
+  font-size: 2.3rem;
+  color: var(--text);
+  font-weight: 600;
+  opacity: 0.9;
+  user-select: none;
+  padding-bottom: 4px;
+}
+
+#timerTab.tab-content.active {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start !important;
+  align-items: stretch;
+  gap: 8px;
+  overflow: hidden;
+  padding-top: 10px;
+  padding-bottom: 86px;
+}
+
+/* Setup: Roller -> Presets -> Start/Reset */
+#timerTab.tab-content.active:not(.is-running) .timer-picker {
+  order: 1;
+  margin: 0 auto 2px !important;
+}
+
+#timerTab.tab-content.active:not(.is-running) .timer-presets-section {
+  order: 2;
+  margin: 0 auto !important;
+  flex: 1 1 auto !important;
+  min-height: 0;
+}
+
+#timerTab.tab-content.active:not(.is-running) .timer-actions {
+  order: 3;
+  margin: 6px auto 2px !important;
+}
+
+#timerTab.tab-content.active:not(.is-running) .timer-ring-wrap,
+#timerTab.tab-content.active:not(.is-running) #timerDisplay {
+  display: none !important;
+}
+
+/* Running: fresh chasing ring + countdown + controls */
+#timerTab.tab-content.active.is-running .timer-picker,
+#timerTab.tab-content.active.is-running .timer-presets-section {
+  display: none !important;
+}
+
+#timerTab.tab-content.active.is-running .timer-ring-wrap {
+  order: 1;
+  flex: 1 1 auto;
+  width: 100%;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+#timerTab.tab-content.active.is-running .timer-actions {
+  order: 2;
+  margin: 8px auto 4px !important;
+}
+
+.timer-ring {
+  --tm-progress: 100%;
+  --tm-color: #38bdf8;
+  --tm-next-color: #22c55e;
+  width: 196px;
+  height: 196px;
+  border-radius: 50%;
+  padding: 9px;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(
+    var(--tm-color) var(--tm-progress),
+    var(--tm-next-color) var(--tm-progress)
+  );
+  transition: background 0.12s linear;
+}
+
+.timer-ring-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+#timerTab.tab-content.active.is-running #timerDisplay {
+  display: block !important;
+  margin: 0 !important;
+  line-height: 1.05;
+  font-size: clamp(26px, 8vw, 36px);
+  color: var(--text);
+}
+
+
+
+
+
+
+
+
+/* ===== Clock Tab CSS (Dark Mode + Tap Analog/Digital Swap, No Header Override) ===== */
+#clockTab.tab-content.active {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow: hidden;
+  padding-bottom: 86px;
+  box-sizing: border-box;
+}
+
+#clockTab .clock-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 22px;
+  padding-top: 38px;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#clockTab .dial-placeholder {
+  width: min(68vw, 240px);
+  height: min(68vw, 240px);
+  margin: 0;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+#clockTab .analog-clock-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#clockTab .analog-face {
+  fill: #151515;
+}
+
+#clockTab .analog-ring {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 1.4;
+}
+
+#clockTab .tick-major {
+  stroke: rgba(255, 255, 255, 0.78);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+#clockTab .tick-minor {
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+
+#clockTab .analog-num {
+  fill: rgba(255, 255, 255, 0.8);
+  font-size: 16px;
+  font-weight: 500;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  user-select: none;
+}
+
+#clockTab .analog-hand {
+  stroke-linecap: round;
+  fill: none;
+  transition: none;
+}
+
+#clockTab .analog-hour {
+  stroke: #f3f4f6;
+  stroke-width: 4.2;
+}
+
+#clockTab .analog-min {
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 2.8;
+}
+
+#clockTab .analog-sec {
+  stroke: #22c55e;
+  stroke-width: 1.7;
+}
+
+#clockTab .analog-center-outer {
+  fill: #151515;
+  stroke: #22c55e;
+  stroke-width: 1.8;
+}
+
+#clockTab .analog-center-inner {
+  fill: #f3f4f6;
+}
+
+#clockTab .digital-readout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+}
+
+#clockTab #clock {
+  margin: 0;
+  font-size: clamp(28px, 8.5vw, 38px);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--text, #f3f4f6);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+#clockTab #date {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.25;
+  color: var(--muted, #b8c0cc);
+}
+
+#clockTab #locationLabel {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  color: var(--muted, #b8c0cc);
+  opacity: 0.8;
+}
+
+/* Analog mode: sirf dial + date/location */
+#clockTab .clock-body[data-clock-mode="analog"] #clock {
+  display: none;
+}
+
+/* Digital mode: sirf bada digital time + date/location */
+#clockTab .clock-body[data-clock-mode="digital"] .dial-placeholder {
+  display: none;
+}
+
+#clockTab .clock-body[data-clock-mode="digital"] {
+  justify-content: center;
+  padding-top: 0;
+}
+
+#clockTab .clock-body[data-clock-mode="digital"] #clock {
+  display: block;
+  font-size: clamp(42px, 12vw, 60px);
+  letter-spacing: 0.03em;
+}
+
+@media (max-height: 740px) {
+  #clockTab .clock-body {
+    gap: 16px;
+    padding-top: 22px;
+  }
+
+  #clockTab .dial-placeholder {
+    width: min(58vw, 204px);
+    height: min(58vw, 204px);
+  }
+}

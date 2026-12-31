@@ -10,26 +10,54 @@
   <script src="./app.js" defer></script>
 </head>
 <body>
-  <!-- home/digital clock tab -->
-  <div id="clockTab" class="tab-content active">
-    <header class="app-header">
-      <h2 class="app-title">CLOCK</h2>
-      <div class="menu-wrap">
-        <button id="menuBtn" type="button" aria-label="Menu">⋮</button>
-        <div id="menuDropdown" class="menu-dropdown">
-          <button id="themeBtn" type="button">Light mode</button>
-        </div>
-      </div>
-    </header>
+<!-- home/digital clock tab -->
+<div id="clockTab" class="tab-content active">
+  <header class="app-header">
+    <h2 class="app-title">CLOCK</h2>
+  </header>
 
-    <main class="clock-body">
-      <div class="dial-placeholder" aria-hidden="true"></div>
-      <div class="digital-readout">
-        <h1 id="clock"></h1>
-        <p id="date"></p>
-      </div>
-    </main>
-  </div>
+  <main class="clock-body" data-clock-mode="analog" title="Tap clock to switch Analog / Digital">
+    <div class="dial-placeholder" aria-hidden="true">
+      <svg class="analog-clock-svg" viewBox="0 0 200 200" role="presentation">
+        <circle class="analog-face" cx="100" cy="100" r="95" />
+        <circle class="analog-ring" cx="100" cy="100" r="92" />
+
+        <g class="analog-ticks">
+          <line class="tick-major" x1="100" y1="12" x2="100" y2="26" />
+          <line class="tick-major" x1="188" y1="100" x2="174" y2="100" />
+          <line class="tick-major" x1="100" y1="188" x2="100" y2="174" />
+          <line class="tick-major" x1="12" y1="100" x2="26" y2="100" />
+
+          <line class="tick-minor" x1="100" y1="14" x2="100" y2="22" transform="rotate(30 100 100)" />
+          <line class="tick-minor" x1="100" y1="14" x2="100" y2="22" transform="rotate(60 100 100)" />
+          <line class="tick-minor" x1="100" y1="14" x2="100" y2="22" transform="rotate(120 100 100)" />
+          <line class="tick-minor" x1="100" y1="14" x2="100" y2="22" transform="rotate(150 100 100)" />
+          <line class="tick-minor" x1="100" y1="14" x2="100" y2="22" transform="rotate(210 100 100)" />
+          <line class="tick-minor" x1="100" y1="14" x2="100" y2="22" transform="rotate(240 100 100)" />
+          <line class="tick-minor" x1="100" y1="14" x2="100" y2="22" transform="rotate(300 100 100)" />
+          <line class="tick-minor" x1="100" y1="14" x2="100" y2="22" transform="rotate(330 100 100)" />
+        </g>
+
+        <text class="analog-num" x="100" y="39">12</text>
+        <text class="analog-num" x="163" y="105">3</text>
+        <text class="analog-num" x="100" y="170">6</text>
+        <text class="analog-num" x="37" y="105">9</text>
+
+        <line id="analogHour" class="analog-hand analog-hour" x1="100" y1="100" x2="100" y2="54" />
+        <line id="analogMin" class="analog-hand analog-min" x1="100" y1="100" x2="100" y2="34" />
+        <line id="analogSec" class="analog-hand analog-sec" x1="100" y1="114" x2="100" y2="24" />
+        <circle class="analog-center-outer" cx="100" cy="100" r="5.5" />
+        <circle class="analog-center-inner" cx="100" cy="100" r="2.2" />
+      </svg>
+    </div>
+
+    <div class="digital-readout">
+      <h1 id="clock"></h1>
+      <p id="date"></p>
+      <p id="locationLabel" class="clock-location"></p>
+    </div>
+  </main>
+</div>
 
   <!-- Alarm screen -->
   <div id="alarmTab" class="tab-content alarm-screen">
@@ -116,18 +144,36 @@
   </div>
 
   <!-- stopwatch screen -->
-  <div id="stopwatchTab" class="tab-content">
-    <header class="app-header">
-      <h2 class="app-title">StopWatch</h2>
-    </header>
+<div id="stopwatchTab" class="tab-content">
+  <header class="app-header">
+    <h2 class="app-title">StopWatch</h2>
+  </header>
 
-    <div id="stopwatch">00:00:00</div>
-    <button id="startBtn" type="button">start</button>
-    <button id="pauseBtn" type="button">pause</button>
-    <button id="resetBtn" type="button">Reset</button>
-    <button id="LapBtn" type="button">Lap</button>
-    <ul id="lapList" class="lap-list"></ul>
+  <div class="sw-ring-wrap">
+    <div id="swRing" class="sw-ring" style="--sw-progress: 100%;">
+      <div class="sw-ring-inner">
+        <div id="stopwatch">00:00:00</div>
+        <span class="sw-sub-label">Elapsed</span>
+      </div>
+    </div>
   </div>
+
+  <section class="sw-laps-section" aria-label="Recorded flags">
+    <div class="sw-laps-header">
+      <span>Record</span>
+    </div>
+    <ul id="lapList" class="lap-list sw-card-list"></ul>
+  </section>
+
+  <div class="sw-actions">
+    <div class="sw-right-controls">
+      <button id="startBtn" class="sw-ctrl-btn sw-ctrl-primary" type="button" aria-label="Start stopwatch">▶</button>
+      <button id="pauseBtn" class="sw-ctrl-btn sw-ctrl-primary hidden" type="button" aria-label="Pause stopwatch">❚❚</button>
+      <button id="resetBtn" class="sw-ctrl-btn" type="button" aria-label="Reset stopwatch">↻</button>
+    </div>
+    <button id="LapBtn" class="sw-flag-btn" type="button" aria-label="Flag">⚑</button>
+  </div>
+</div>
 
   <!-- Timer screen -->
   <div id="timerTab" class="tab-content">
@@ -143,7 +189,13 @@
       <div id="timerSecWheel" class="timer-wheel" role="listbox" aria-label="Seconds"></div>
     </div>
 
-    <div id="timerDisplay">00:00:00</div>
+    <div class="timer-ring-wrap">
+      <div id="timerRing" class="timer-ring">
+        <div class="timer-ring-inner">
+          <div id="timerDisplay">00:00:00</div>
+        </div>
+      </div>
+    </div>
     <div class="timer-actions">
       <button id="timerToggleBtn" class="timer-fab timer-fab-primary" type="button" aria-label="Start or Pause timer">▶</button>
       <button id="timerResetBtn" class="timer-fab timer-fab-secondary" type="button" aria-label="Reset timer">↻</button>

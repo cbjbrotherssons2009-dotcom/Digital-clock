@@ -1,29 +1,56 @@
 // ===== Clock and Shared State =====
+function rotateSvgHand(handEl, angleDeg) {
+  if (!handEl) return;
+  handEl.style.transform = "";
+  handEl.style.transformOrigin = "";
+  handEl.style.transformBox = "";
+
+  const svgEl = handEl.ownerSVGElement;
+  let cx = 100;
+  let cy = 100;
+
+  if (svgEl && svgEl.viewBox && svgEl.viewBox.baseVal && svgEl.viewBox.baseVal.width > 0) {
+    const vb = svgEl.viewBox.baseVal;
+    cx = vb.x + vb.width / 2;
+    cy = vb.y + vb.height / 2;
+  }
+
+  handEl.setAttribute("transform", `rotate(${angleDeg} ${cx} ${cy})`);
+}
+
+// click listener: analog/digital ko touch karne par mode switch hoga
+document.addEventListener("click", (e) => {
+  const clockBody = document.querySelector("#clockTab .clock-body");
+  if (!clockBody) return;
+
+  const clickedAnalog = e.target.closest("#clockTab .dial-placeholder");
+  const clickedDigital = e.target.closest("#clockTab #clock");
+
+  if (!clickedAnalog && !clickedDigital) return;
+
+  clockBody.dataset.clockMode =
+    clockBody.dataset.clockMode === "digital" ? "analog" : "digital";
+});
+// end of click listener
+
 function showTime() {
   const time = new Date();
   const clockEl = document.getElementById("clock");
   const dateEl = document.getElementById("date");
   if (clockEl) clockEl.innerHTML = time.toLocaleTimeString();
   if (dateEl) dateEl.innerHTML = time.toLocaleDateString();
+
+  const hours = time.getHours() % 12;
+  const minutes = time.getMinutes();
+  const seconds = time.getSeconds();
+
+  rotateSvgHand(document.getElementById("analogHour"), hours * 30 + minutes * 0.5);
+  rotateSvgHand(document.getElementById("analogMin"), minutes * 6 + seconds * 0.1);
+  rotateSvgHand(document.getElementById("analogSec"), seconds * 6);
 }
 
 showTime();
 setInterval(showTime, 1000);
-
-const THEME_KEY = "digitalClockTheme";
-const themeBtn = document.getElementById("themeBtn");
-const savedTheme = localStorage.getItem(THEME_KEY);
-
-if (savedTheme === "light") document.body.classList.add("light-mode");
-if (themeBtn) {
-  themeBtn.textContent = document.body.classList.contains("light-mode") ? "dark mode" : "light mode";
-  themeBtn.addEventListener("click", function () {
-    document.body.classList.toggle("light-mode");
-    const isLight = document.body.classList.contains("light-mode");
-    themeBtn.textContent = isLight ? "dark mode" : "light mode";
-    localStorage.setItem(THEME_KEY, isLight ? "light" : "dark");
-  });
-}
 
 // ===== Navigation =====
 function showTab(tabId, btn) {
@@ -38,49 +65,184 @@ document.querySelectorAll(".nav-btn[data-tab]").forEach((button) => {
   button.addEventListener("click", () => showTab(button.dataset.tab, button));
 });
 
-// ===== Stopwatch =====
-let swSeconds = 0;
-let swInterval = null;
+// ===== Swipe Between Tabs (Clock -> Alarm -> Stopwatch -> Timer) =====
+(() => {
+  const tabOrder = Array.from(document.querySelectorAll(".nav-btn[data-tab]"))
+    .map((btn) => btn.dataset.tab)
+    .filter(Boolean);
 
-function renderStopwatch() {
-  const hrs = String(Math.floor(swSeconds / 3600)).padStart(2, "0");
-  const mins = String(Math.floor((swSeconds % 3600) / 60)).padStart(2, "0");
-  const secs = String(swSeconds % 60).padStart(2, "0");
-  const swEl = document.getElementById("stopwatch");
-  if (swEl) swEl.textContent = `${hrs}:${mins}:${secs}`;
-}
+  if (tabOrder.length < 2) return;
 
-const startBtn = document.getElementById("startBtn");
-const pauseBtn = document.getElementById("pauseBtn");
-const resetBtn = document.getElementById("resetBtn");
+  let startX = 0;
+  let startY = 0;
+  let tracking = false;
 
-if (startBtn) {
+  document.addEventListener(
+    "touchstart",
+    (e) => {
+      if (e.touches.length !== 1) return;
+      if (
+        e.target.closest(
+          ".timer-wheel, .na-wheel, .preset-wheel, .modal, .modal.open, .open, .timer-preset-cards, #lapList"
+        )
+      ) {
+        tracking = false;
+        return;
+      }
+
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      tracking = true;
+    },
+    { passive: true }
+  );
+
+  document.addEventListener(
+    "touchend",
+    (e) => {
+      if (!tracking || e.changedTouches.length !== 1) return;
+      tracking = false;
+
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+
+      if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+
+      const activeTab = document.querySelector(".tab-content.active");
+      const currentIdx = activeTab ? tabOrder.indexOf(activeTab.id) : 0;
+      if (currentIdx === -1) return;
+
+      const nextIdx = dx < 0 ? currentIdx + 1 : currentIdx - 1;
+      if (nextIdx < 0 || nextIdx >= tabOrder.length) return;
+
+      const nextTabId = tabOrder[nextIdx];
+      const nextBtn = document.querySelector(`.nav-btn[data-tab="${nextTabId}"]`);
+      if (typeof showTab === "function") {
+        showTab(nextTabId, nextBtn);
+      }
+    },
+    { passive: true }
+  );
+})();
+
+// ===== Stopwatch (Chasing Ring + 00:00.00 + Play/Pause + Records) =====
+(() => {
+  const stopwatchTab = document.getElementById("stopwatchTab");
+  const display = document.getElementById("stopwatch");
+  const ring = document.getElementById("swRing");
+  const startBtn = document.getElementById("startBtn");
+  const pauseBtn = document.getElementById("pauseBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const lapBtn = document.getElementById("LapBtn");
+  const lapList = document.getElementById("lapList");
+
+  if (!display || !startBtn || !pauseBtn || !resetBtn) return;
+
+  const swPalette = [
+    "#38bdf8", // Sky Blue
+    "#22c55e", // Green
+    "#f59e0b", // Amber
+    "#a855f7", // Purple
+    "#fb7185", // Coral Pink
+  ];
+
+  let swElapsedMs = 0;
+  let swStartPerf = 0;
+  let swInterval = null;
+  let swRecordCount = 0;
+
+  function syncStopwatchLapState() {
+    const hasLaps = Boolean(lapList && lapList.children.length > 0);
+    stopwatchTab?.classList.toggle("has-laps", hasLaps);
+  }
+
+  function formatSwTime(ms) {
+    const totalSeconds = Math.floor(ms / 1000);
+    const mins = Math.floor(totalSeconds / 60);
+    const secs = totalSeconds % 60;
+    const centis = Math.floor((ms % 1000) / 10);
+
+    const mm = String(mins).padStart(2, "0");
+    const ss = String(secs).padStart(2, "0");
+    const cc = String(centis).padStart(2, "0");
+    return `${mm}:${ss}<span class="sw-ms">.${cc}</span>`;
+  }
+
+  function updateSwRing(ms) {
+    if (!ring) return;
+    const cycleMs = 60000;
+    const lapIndex = Math.floor(ms / cycleMs);
+    const remainingRatio = 1 - ((ms % cycleMs) / cycleMs);
+    const pct = Math.max(0, Math.min(100, remainingRatio * 100));
+
+    const currentColor = swPalette[lapIndex % swPalette.length];
+    const nextColor = swPalette[(lapIndex + 1) % swPalette.length];
+
+    ring.style.setProperty("--sw-progress", `${pct}%`);
+    ring.style.setProperty("--sw-color", currentColor);
+    ring.style.setProperty("--sw-next-color", nextColor);
+  }
+
+  function syncSwButtons(isRunning) {
+    startBtn.classList.toggle("hidden", isRunning);
+    pauseBtn.classList.toggle("hidden", !isRunning);
+  }
+
+  function getCurrentMs() {
+    return swInterval ? swElapsedMs + (performance.now() - swStartPerf) : swElapsedMs;
+  }
+
+  function renderStopwatch() {
+    const current = getCurrentMs();
+    display.innerHTML = formatSwTime(current);
+    updateSwRing(current);
+  }
+
   startBtn.onclick = () => {
     if (swInterval) return;
-    swInterval = setInterval(() => {
-      swSeconds++;
-      renderStopwatch();
-    }, 1000);
+    swStartPerf = performance.now();
+    swInterval = setInterval(renderStopwatch, 10);
+    syncSwButtons(true);
   };
-}
 
-if (pauseBtn) {
   pauseBtn.onclick = () => {
+    if (!swInterval) return;
+    swElapsedMs += performance.now() - swStartPerf;
     clearInterval(swInterval);
     swInterval = null;
+    renderStopwatch();
+    syncSwButtons(false);
   };
-}
 
-if (resetBtn) {
   resetBtn.onclick = () => {
     clearInterval(swInterval);
     swInterval = null;
-    swSeconds = 0;
+    swElapsedMs = 0;
+    swRecordCount = 0;
+    if (lapList) lapList.innerHTML = "";
+    syncStopwatchLapState();
     renderStopwatch();
+    syncSwButtons(false);
   };
-}
 
-renderStopwatch();
+  if (lapBtn) {
+    lapBtn.removeAttribute("onclick");
+    lapBtn.onclick = (e) => {
+      e.stopImmediatePropagation();
+      const current = getCurrentMs();
+      if (current === 0 || !lapList) return;
+      swRecordCount += 1;
+      const li = document.createElement("li");
+      li.innerHTML = `<span>Record ${swRecordCount}</span><span>${formatSwTime(current)}</span>`;
+      lapList.prepend(li);
+      syncStopwatchLapState();
+    };
+  }
+
+  renderStopwatch();
+  syncSwButtons(false);
+  syncStopwatchLapState();
+})();
 
 // ===== Shared Loop Wheel Helper (Timer + Alarm) =====
 function createLoopWheel(el, values, formatFn, itemHeight, initialValue, onSelect) {
@@ -179,14 +341,34 @@ function createLoopWheel(el, values, formatFn, itemHeight, initialValue, onSelec
   };
 }
 
-// ===== Timer (with Loop Wheels) =====
-// ===== Timer (Hour : Min : Sec Loop Wheels) =====
+// ===== Timer (with Loop Wheels + Chasing Ring Screen) =====
 const PRESET_KEY = "digitalClockTimerMin";
 let timerRemaining = 60;
+let timerTotalSec = 60;
 let timerInterval = null;
 let selectedTimerHour = 0;
 let selectedTimerMin = 1;
 let selectedTimerSec = 0;
+
+const timerTabEl = document.getElementById("timerTab");
+const timerRingEl = document.getElementById("timerRing");
+const timerRingColors = ["#38bdf8", "#22c55e", "#f59e0b", "#a855f7", "#fb7185"];
+
+function setTimerRunningView(running, remainingSec = timerRemaining, totalSec = timerTotalSec) {
+  timerTabEl?.classList.toggle("is-running", Boolean(running));
+  if (!timerRingEl) return;
+
+  const safeTotal = Math.max(1, totalSec || 1);
+  const ratio = Math.max(0, Math.min(1, remainingSec / safeTotal));
+  const colorIdx = Math.floor((1 - ratio) * 5);
+
+  timerRingEl.style.setProperty("--tm-progress", `${ratio * 100}%`);
+  timerRingEl.style.setProperty("--tm-color", timerRingColors[colorIdx % timerRingColors.length]);
+  timerRingEl.style.setProperty(
+    "--tm-next-color",
+    timerRingColors[(colorIdx + 1) % timerRingColors.length]
+  );
+}
 
 function playTimerBeep() {
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -228,6 +410,7 @@ const timerHourWheelCtrl = createLoopWheel(
     selectedTimerHour = val;
     if (!timerInterval) {
       timerRemaining = selectedTimerHour * 3600 + selectedTimerMin * 60 + selectedTimerSec;
+      timerTotalSec = Math.max(1, timerRemaining);
       renderTimer();
     }
   }
@@ -243,6 +426,7 @@ const timerMinWheelCtrl = createLoopWheel(
     selectedTimerMin = val;
     if (!timerInterval) {
       timerRemaining = selectedTimerHour * 3600 + selectedTimerMin * 60 + selectedTimerSec;
+      timerTotalSec = Math.max(1, timerRemaining);
       renderTimer();
     }
   }
@@ -258,6 +442,7 @@ const timerSecWheelCtrl = createLoopWheel(
     selectedTimerSec = val;
     if (!timerInterval) {
       timerRemaining = selectedTimerHour * 3600 + selectedTimerMin * 60 + selectedTimerSec;
+      timerTotalSec = Math.max(1, timerRemaining);
       renderTimer();
     }
   }
@@ -265,6 +450,7 @@ const timerSecWheelCtrl = createLoopWheel(
 
 function syncTimerFromWheels() {
   timerRemaining = selectedTimerHour * 3600 + selectedTimerMin * 60 + selectedTimerSec;
+  timerTotalSec = Math.max(1, timerRemaining);
   renderTimer();
 }
 
@@ -289,14 +475,24 @@ if (timerToggleBtn) {
     if (timerRemaining <= 0) syncTimerFromWheels();
     if (timerRemaining <= 0) return;
 
+    // Fresh start (not resuming from pause) sets total duration
+    if (timerRemaining >= timerTotalSec || timerTotalSec <= 0) {
+      timerTotalSec = timerRemaining;
+    }
+
+    setTimerRunningView(true, timerRemaining, timerTotalSec);
+
     timerInterval = setInterval(() => {
       timerRemaining--;
       renderTimer();
+      setTimerRunningView(true, timerRemaining, timerTotalSec);
+
       if (timerRemaining <= 0) {
         clearInterval(timerInterval);
         timerInterval = null;
         updateTimerToggleIcon();
         playTimerBeep();
+        setTimerRunningView(false, 0, timerTotalSec);
       }
     }, 1000);
 
@@ -310,10 +506,12 @@ if (timerResetBtn) {
     timerInterval = null;
     syncTimerFromWheels();
     updateTimerToggleIcon();
+    setTimerRunningView(false, timerRemaining, timerTotalSec);
   };
 }
 
 updateTimerToggleIcon();
+setTimerRunningView(false, timerRemaining, timerTotalSec);
 
 const CUSTOM_PRESETS_KEY = "digitalClockCustomPresets";
 const DEFAULT_PRESETS = [
@@ -327,12 +525,11 @@ function loadTimerPresets() {
     const raw = localStorage.getItem(CUSTOM_PRESETS_KEY);
     const parsed = raw ? JSON.parse(raw) : null;
     if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed
-        .map((item, i) => ({
-          id: String(item.id || i),
-          title: String(item.title || "Custom").slice(0, 32),
-          minutes: Math.max(1, Math.min(720, Number(item.minutes) || 10)),
-        }));
+      return parsed.map((item, i) => ({
+        id: String(item.id || i),
+        title: String(item.title || "Custom").slice(0, 32),
+        minutes: Math.max(1, Math.min(720, Number(item.minutes) || 10)),
+      }));
     }
   } catch (_) {}
   return DEFAULT_PRESETS.map((p) => ({ ...p }));
@@ -366,7 +563,9 @@ function applyPreset(minutes) {
   timerSecWheelCtrl.setValue(0, true);
 
   timerRemaining = safeMin * 60;
+  timerTotalSec = Math.max(1, timerRemaining);
   renderTimer();
+  setTimerRunningView(false, timerRemaining, timerTotalSec);
   localStorage.setItem(PRESET_KEY, String(safeMin));
 }
 
@@ -395,15 +594,14 @@ function renderPresetCards() {
     mainBtn.addEventListener("click", () => applyPreset(preset.minutes));
 
     const editBtn = document.createElement("button");
-editBtn.type = "button";
-editBtn.className = "timer-preset-edit";
-editBtn.setAttribute("aria-label", `Edit ${preset.title}`);
-editBtn.textContent = "✎";
-editBtn.addEventListener("click", (e) => {
-  e.stopPropagation();
-  openPresetModal(index);
-});
-
+    editBtn.type = "button";
+    editBtn.className = "timer-preset-edit";
+    editBtn.setAttribute("aria-label", `Edit ${preset.title}`);
+    editBtn.textContent = "✎";
+    editBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openPresetModal(index);
+    });
 
     const delBtn = document.createElement("button");
     delBtn.type = "button";
@@ -428,7 +626,7 @@ editBtn.addEventListener("click", (e) => {
 const addPresetBtn = document.getElementById("addPresetBtn");
 if (addPresetBtn) {
   addPresetBtn.addEventListener("click", () => {
-    openPresetModal(null)
+    openPresetModal(null);
   });
 }
 
@@ -530,7 +728,6 @@ presetSaveBtn?.addEventListener("click", () => {
   closePresetModal();
 });
 
-
 // ===== Menu Dropdown =====
 const menuBtn = document.getElementById("menuBtn");
 const menuDropdown = document.getElementById("menuDropdown");
@@ -545,41 +742,6 @@ if (menuBtn && menuDropdown) {
     menuDropdown.classList.remove("open");
   });
 }
-
-// ===== Stopwatch Laps =====
-(() => {
-  const lapBtn = document.getElementById("LapBtn");
-  const lapList = document.getElementById("lapList");
-  const stopwatchEl = document.getElementById("stopwatch");
-  const resetLapBtn = document.getElementById("resetBtn");
-  let lapCount = 0;
-
-  if (!lapBtn || !lapList || !stopwatchEl) return;
-
-  lapBtn.addEventListener("click", () => {
-    const currentText = stopwatchEl.textContent.trim();
-    if (!currentText || currentText === "00:00:00") return;
-
-    lapCount += 1;
-    const li = document.createElement("li");
-
-    const label = document.createElement("span");
-    label.textContent = `Lap ${lapCount}`;
-
-    const value = document.createElement("span");
-    value.textContent = currentText;
-
-    li.append(label, value);
-    lapList.prepend(li);
-  });
-
-  if (resetLapBtn) {
-    resetLapBtn.addEventListener("click", () => {
-      lapList.innerHTML = "";
-      lapCount = 0;
-    });
-  }
-})();
 
 // ===== Alarm =====
 (() => {
@@ -667,9 +829,7 @@ if (menuBtn && menuDropdown) {
     if (alarm.repeat !== "custom" || !Array.isArray(alarm.days) || alarm.days.length === 0) {
       return "Ring once";
     }
-    const uniqueDays = WEEK_DAYS
-      .filter((d) => alarm.days.includes(d.key))
-      .map((d) => d.full);
+    const uniqueDays = WEEK_DAYS.filter((d) => alarm.days.includes(d.key)).map((d) => d.full);
     if (uniqueDays.length === 7) return "Everyday";
     return uniqueDays.join(", ");
   }
